@@ -82,6 +82,147 @@ export function bottomCutoff(compositesAsc: number[], pct: number): number {
   return compositesAsc[Math.min(idx, compositesAsc.length - 1)]!;
 }
 
+// ─── Top-N (rank-band) policies ──────────────────────────────────────────
+
+/**
+ * Rank-based hysteresis for a concentrated "hold only the top N"
+ * basket — the FTSE-100 90/111 structure: a name is BOUGHT when it
+ * rises to rank <= enterRank (1 = best composite) and a held name is
+ * SOLD only when it falls below exitRank (rank > exitRank).
+ * enterRank === exitRank === N is the memoryless top-N rule.
+ *
+ * Ranks are zero-sum: one name rising past another drags the neighbor
+ * down a slot, so single-line rank rules double-count churn (every
+ * crossing trades two names). Ties on composite break by symbol so
+ * ranks are deterministic. First sight uses the enter rule; universe
+ * exits clear state, exactly as in simulateBand.
+ */
+export type TopNPolicy = {
+  name: string;
+  /** Buy when rank (1 = best) is <= enterRank. */
+  enterRank: number;
+  /** Sell a held name only when rank falls below this (rank > exitRank). */
+  exitRank: number;
+};
+
+export type TopNSimResult = {
+  policy: TopNPolicy;
+  heldByDate: Map<string, Set<string>>;
+  events: MembershipEvent[];
+  policySells: number;
+  policyBuys: number;
+  reentries: number;
+  avgHeldCount: number;
+  minHeldCount: number;
+  maxHeldCount: number;
+  /** Mean over dates of the mean rank of held names. */
+  avgHeldRank: number;
+};
+
+export function simulateTopN(
+  panel: PanelDate[],
+  policy: TopNPolicy,
+): TopNSimResult {
+  if (
+    !Number.isInteger(policy.enterRank) ||
+    !Number.isInteger(policy.exitRank) ||
+    policy.enterRank < 1
+  ) {
+    throw new Error(`${policy.name}: ranks must be positive integers`);
+  }
+  if (policy.exitRank < policy.enterRank) {
+    throw new Error(
+      `${policy.name}: exitRank (${policy.exitRank}) must be >= enterRank (${policy.enterRank})`,
+    );
+  }
+  const heldByDate = new Map<string, Set<string>>();
+  const events: MembershipEvent[] = [];
+  const state = new Map<string, boolean>();
+  const policySold = new Set<string>();
+
+  let policySells = 0;
+  let policyBuys = 0;
+  let reentries = 0;
+  let heldCountSum = 0;
+  let minHeldCount = Infinity;
+  let maxHeldCount = 0;
+  let heldRankMeanSum = 0;
+  let nDatesWithHeld = 0;
+
+  for (const { date, eligible } of panel) {
+    const sorted = [...eligible].sort(
+      (a, b) => b.composite - a.composite || (a.symbol < b.symbol ? -1 : 1),
+    );
+    const present = new Set<string>();
+    const held = new Set<string>();
+    let heldRankSum = 0;
+
+    for (let i = 0; i < sorted.length; i += 1) {
+      const { symbol } = sorted[i]!;
+      const rankNum = i + 1;
+      present.add(symbol);
+      const prev = state.get(symbol);
+      let now: boolean;
+      if (prev === undefined) {
+        now = rankNum <= policy.enterRank;
+        events.push({
+          date,
+          symbol,
+          kind: now ? "universe-enter-held" : "universe-enter-excluded",
+        });
+      } else if (prev) {
+        now = rankNum <= policy.exitRank;
+        if (!now) {
+          events.push({ date, symbol, kind: "policy-sell" });
+          policySells += 1;
+          policySold.add(symbol);
+        }
+      } else {
+        now = rankNum <= policy.enterRank;
+        if (now) {
+          events.push({ date, symbol, kind: "policy-buy" });
+          policyBuys += 1;
+          if (policySold.has(symbol)) reentries += 1;
+        }
+      }
+      state.set(symbol, now);
+      if (now) {
+        held.add(symbol);
+        heldRankSum += rankNum;
+      }
+    }
+
+    for (const symbol of [...state.keys()]) {
+      if (!present.has(symbol)) {
+        events.push({ date, symbol, kind: "universe-exit" });
+        state.delete(symbol);
+      }
+    }
+
+    heldByDate.set(date, held);
+    heldCountSum += held.size;
+    minHeldCount = Math.min(minHeldCount, held.size);
+    maxHeldCount = Math.max(maxHeldCount, held.size);
+    if (held.size > 0) {
+      heldRankMeanSum += heldRankSum / held.size;
+      nDatesWithHeld += 1;
+    }
+  }
+
+  return {
+    policy,
+    heldByDate,
+    events,
+    policySells,
+    policyBuys,
+    reentries,
+    avgHeldCount: panel.length > 0 ? heldCountSum / panel.length : 0,
+    minHeldCount: Number.isFinite(minHeldCount) ? minHeldCount : 0,
+    maxHeldCount,
+    avgHeldRank: nDatesWithHeld > 0 ? heldRankMeanSum / nDatesWithHeld : 0,
+  };
+}
+
 export function simulateBand(
   panel: PanelDate[],
   policy: BandPolicy,
