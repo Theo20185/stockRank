@@ -6,6 +6,7 @@ import {
   MARKET_REGIME_LOOKBACK,
 } from "@stockrank/core";
 import { AppHeader } from "../components/AppHeader.js";
+import { RegimeDot } from "../components/RegimeDot.js";
 import { formatPrice } from "../lib/format.js";
 
 export type MarketRegimeScreenProps = {
@@ -28,8 +29,10 @@ function formatInstant(iso: string | null): string {
 
 function SectionTabs({
   onSelectTab,
+  regimeState,
 }: {
   onSelectTab: MarketRegimeScreenProps["onSelectTab"];
+  regimeState: "risk-on" | "risk-off" | null;
 }) {
   return (
     <nav className="app__tabs" aria-label="Sections">
@@ -44,6 +47,7 @@ function SectionTabs({
       </button>
       <button type="button" aria-pressed={true} onClick={() => onSelectTab("regime")}>
         Market
+        <RegimeDot state={regimeState} />
       </button>
     </nav>
   );
@@ -57,7 +61,7 @@ export function MarketRegimeScreen({
     return (
       <div className="screen screen--regime">
         <AppHeader title="Market Regime" />
-        <SectionTabs onSelectTab={onSelectTab} />
+        <SectionTabs onSelectTab={onSelectTab} regimeState={null} />
         <section className="regime">
           <p role="status">
             Market regime data is not available yet. It is produced by the
@@ -76,7 +80,7 @@ export function MarketRegimeScreen({
     return (
       <div className="screen screen--regime">
         <AppHeader title="Market Regime" subtitle={subtitle} />
-        <SectionTabs onSelectTab={onSelectTab} />
+        <SectionTabs onSelectTab={onSelectTab} regimeState={null} />
         <section className="regime">
           <p role="status">
             Signal unavailable: only {signal.completedCloses} of the{" "}
@@ -97,7 +101,7 @@ export function MarketRegimeScreen({
   return (
     <div className="screen screen--regime">
       <AppHeader title="Market Regime" subtitle={subtitle} />
-      <SectionTabs onSelectTab={onSelectTab} />
+      <SectionTabs onSelectTab={onSelectTab} regimeState={signal.state} />
 
       <section className="regime" aria-label="Market regime signal">
         <div className="regime__status">

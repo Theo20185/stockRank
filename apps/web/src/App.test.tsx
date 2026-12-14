@@ -85,11 +85,16 @@ describe("<App /> — navigation", () => {
       />,
     );
     const tabs = within(screen.getByRole("navigation", { name: /sections/i }));
-    await user.click(tabs.getByRole("button", { name: /^market$/i }));
+    // With a loaded artifact the Market tab carries the state in its
+    // accessible name (dot + visually-hidden text) on every screen.
+    await user.click(tabs.getByRole("button", { name: /^market risk on$/i }));
     expect(
       screen.getByRole("heading", { level: 1, name: /market regime/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Risk On")).toBeInTheDocument();
+    // Scoped to the chip — the nav dot's hidden text also says "Risk On".
+    expect(
+      screen.getByText("Risk On", { selector: ".regime__chip" }),
+    ).toBeInTheDocument();
   });
 
   it("opens the Filters screen when an Industry chip is tapped", async () => {

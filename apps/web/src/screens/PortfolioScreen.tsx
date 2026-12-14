@@ -10,6 +10,7 @@ import type {
 } from "@stockrank/ranking";
 import { MILESTONE_LABELS, SELL_SIGNAL_LABELS } from "@stockrank/ranking";
 import { AppHeader } from "../components/AppHeader.js";
+import { RegimeDot } from "../components/RegimeDot.js";
 import { AddPositionForm } from "../components/AddPositionForm.js";
 
 export type PortfolioScreenProps = {
@@ -17,6 +18,8 @@ export type PortfolioScreenProps = {
   evaluation: PortfolioEvaluation;
   onSelectStock: (symbol: string) => void;
   onSelectTab: (tab: "composite" | "portfolio" | "plan" | "regime") => void;
+  /** Market-regime state for the Market tab's dot; null/omitted = no dot. */
+  regimeState?: "risk-on" | "risk-off" | null;
   /** Persist the new portfolio (form add / row delete). */
   onPortfolioChange: (next: Portfolio) => void;
 };
@@ -24,6 +27,7 @@ export type PortfolioScreenProps = {
 export function PortfolioScreen({
   portfolio,
   evaluation,
+  regimeState,
   onSelectStock,
   onSelectTab,
   onPortfolioChange,
@@ -83,6 +87,7 @@ export function PortfolioScreen({
         </button>
         <button type="button" aria-pressed={false} onClick={() => onSelectTab("regime")}>
           Market
+          <RegimeDot state={regimeState ?? null} />
         </button>
       </nav>
 

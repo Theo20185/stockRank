@@ -36,7 +36,9 @@ describe("<MarketRegimeScreen /> — risk-on", () => {
     // Last close 120 vs avg of (199×100 + 120)/200 = 100.1 → Risk On.
     render(<MarketRegimeScreen artifact={artifact({})} onSelectTab={() => {}} />);
 
-    expect(screen.getByText("Risk On")).toBeInTheDocument();
+    expect(
+      screen.getByText("Risk On", { selector: ".regime__chip" }),
+    ).toBeInTheDocument();
 
     // 1. Current price with retrieval time.
     const current = screen.getByRole("group", { name: /current price/i });
@@ -77,7 +79,9 @@ describe("<MarketRegimeScreen /> — risk-off", () => {
         onSelectTab={() => {}}
       />,
     );
-    expect(screen.getByText("Risk Off")).toBeInTheDocument();
+    expect(
+      screen.getByText("Risk Off", { selector: ".regime__chip" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         "Hold BIL or another near-risk-free investment (T-bills, money market)",
@@ -121,10 +125,10 @@ describe("<MarketRegimeScreen /> — navigation", () => {
       <MarketRegimeScreen artifact={artifact({})} onSelectTab={onSelectTab} />,
     );
     const tabs = within(screen.getByRole("navigation", { name: /sections/i }));
-    expect(tabs.getByRole("button", { name: /market/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    // The screen derives the tab dot from its own artifact (risk-on here).
+    expect(
+      tabs.getByRole("button", { name: /^market risk on$/i }),
+    ).toHaveAttribute("aria-pressed", "true");
     await user.click(tabs.getByRole("button", { name: /composite/i }));
     expect(onSelectTab).toHaveBeenCalledWith("composite");
   });

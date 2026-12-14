@@ -48,8 +48,9 @@ test.describe("Market Regime screen — e2e", () => {
       page.getByRole("heading", { level: 1, name: /market regime/i }),
     ).toBeVisible();
 
-    // Chip label (state never conveyed by color alone).
-    await expect(page.getByText("Risk On", { exact: true })).toBeVisible();
+    // Chip label (state never conveyed by color alone). Scoped to the
+    // chip: the Market tab's dot carries the same hidden text.
+    await expect(page.locator(".regime__chip")).toHaveText("Risk On");
 
     // The three values: current price, last close (with date), average.
     const current = page.getByRole("group", { name: /current price/i });
@@ -71,7 +72,7 @@ test.describe("Market Regime screen — e2e", () => {
     await stubRegime(page, artifact({ closes: closes(100, 80) }));
     await page.goto("/#/regime");
 
-    await expect(page.getByText("Risk Off", { exact: true })).toBeVisible();
+    await expect(page.locator(".regime__chip")).toHaveText("Risk Off");
     await expect(
       page.getByText(/hold BIL or another near-risk-free/i),
     ).toBeVisible();
@@ -87,15 +88,16 @@ test.describe("Market Regime screen — e2e", () => {
     await expect(
       page.getByText(/only 120 of the 200 daily closes/i),
     ).toBeVisible();
-    await expect(page.getByText("Risk On", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("Risk Off", { exact: true })).toHaveCount(0);
+    await expect(page.locator(".regime__chip")).toHaveCount(0);
+    await expect(page.locator(".regime-dot")).toHaveCount(0);
   });
 
   test("Market tab is reachable from the results screen", async ({ page }) => {
     await stubRegime(page, artifact({}));
     await page.goto("/");
     const tabs = page.getByRole("navigation", { name: /sections/i });
-    await tabs.getByRole("button", { name: /^market$/i }).click();
+    // With a risk-on artifact the tab's accessible name carries the state.
+    await tabs.getByRole("button", { name: /^market risk on$/i }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: /market regime/i }),
     ).toBeVisible();

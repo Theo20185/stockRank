@@ -6,6 +6,7 @@ import {
   type CapitalPlanCandidate,
 } from "@stockrank/ranking";
 import { AppHeader } from "../components/AppHeader.js";
+import { RegimeDot } from "../components/RegimeDot.js";
 import { formatPercent, formatPrice } from "../lib/format.js";
 import {
   loadOptionsView,
@@ -19,9 +20,13 @@ import {
 
 export type PlanTab = "composite" | "portfolio" | "plan" | "regime";
 
+export type PlanRegimeState = "risk-on" | "risk-off" | null;
+
 export type CapitalPlanScreenProps = {
   rankedRows: RankedRow[];
   onSelectTab: (tab: PlanTab) => void;
+  /** Market-regime state for the Market tab's dot; null/omitted = no dot. */
+  regimeState?: PlanRegimeState;
   onSelectStock: (symbol: string) => void;
   /** Test seam: stub the per-symbol options loader. Defaults to the production loader. */
   loader?: (symbol: string) => Promise<OptionsLoadResult>;
@@ -51,6 +56,7 @@ function formatYearMonth(yyyymm: string): string {
 export function CapitalPlanScreen({
   rankedRows,
   onSelectTab,
+  regimeState,
   onSelectStock,
   loader = loadOptionsView,
   initialOptions,
@@ -199,6 +205,7 @@ export function CapitalPlanScreen({
         </button>
         <button type="button" aria-pressed={false} onClick={() => onSelectTab("regime")}>
           Market
+          <RegimeDot state={regimeState ?? null} />
         </button>
       </nav>
 

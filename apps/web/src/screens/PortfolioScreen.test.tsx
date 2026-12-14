@@ -26,6 +26,14 @@ function buildProps(portfolio: Portfolio) {
 }
 
 describe("<PortfolioScreen />", () => {
+  it("shows the regime state on the Market tab when provided", () => {
+    const props = buildProps({ updatedAt: "2026-04-26T00:00:00Z", positions: [] });
+    render(<PortfolioScreen {...props} regimeState="risk-off" />);
+    expect(
+      screen.getByRole("button", { name: /^market risk off$/i }),
+    ).toBeInTheDocument();
+  });
+
   it("shows empty-state copy when portfolio is empty", () => {
     const props = buildProps({ updatedAt: "2026-04-26T00:00:00Z", positions: [] });
     render(<PortfolioScreen {...props} />);

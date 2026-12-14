@@ -1969,3 +1969,35 @@ input:focus-visible {
   border-top: 1px solid var(--border);
   padding-top: var(--sp-3);
 }
+
+/* ─── Regime dot on the Market tab + a11y utility ──────────────────── */
+
+.regime-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.regime-dot--on {
+  background: var(--positive);
+}
+
+.regime-dot--off {
+  background: var(--negative);
+}
+
+/* Text for assistive tech only (state never conveyed by color alone). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -121,6 +121,20 @@ describe("<CapitalPlanScreen />", () => {
     onSelectStock: vi.fn(),
   };
 
+  it("shows the regime state on the Market tab when provided", () => {
+    render(
+      <CapitalPlanScreen
+        {...baseProps}
+        rankedRows={[]}
+        initialOptions={{}}
+        regimeState="risk-on"
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /^market risk on$/i }),
+    ).toBeInTheDocument();
+  });
+
   it("renders the form and tabs immediately", () => {
     render(
       <CapitalPlanScreen

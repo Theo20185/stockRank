@@ -7,6 +7,7 @@ import {
   type RankedSnapshot,
 } from "@stockrank/ranking";
 import { AppHeader } from "../components/AppHeader.js";
+import { RegimeDot } from "../components/RegimeDot.js";
 import { FilterChips } from "../components/FilterChips.js";
 import { RankedTable } from "../components/RankedTable.js";
 
@@ -18,6 +19,8 @@ export type ResultsScreenProps = {
   optionsSummary?: OptionsSummary | null;
   tab: "composite" | "portfolio" | "plan" | "regime";
   onSelectTab: (tab: "composite" | "portfolio" | "plan" | "regime") => void;
+  /** Market-regime state for the Market tab's dot; null/omitted = no dot. */
+  regimeState?: "risk-on" | "risk-off" | null;
   onSelectStock: (symbol: string) => void;
   onEditFilters: () => void;
 };
@@ -45,6 +48,7 @@ export function ResultsScreen({
   optionsSummary,
   tab,
   onSelectTab,
+  regimeState,
   onSelectStock,
   onEditFilters,
 }: ResultsScreenProps) {
@@ -102,6 +106,7 @@ export function ResultsScreen({
           onClick={() => onSelectTab("regime")}
         >
           Market
+          <RegimeDot state={regimeState ?? null} />
         </button>
       </nav>
 

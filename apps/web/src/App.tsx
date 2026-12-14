@@ -7,6 +7,7 @@ import type {
   Snapshot,
 } from "@stockrank/core";
 import { EMPTY_PORTFOLIO } from "@stockrank/core";
+import { computeMarketRegime } from "@stockrank/core";
 import {
   rank,
   fairValueFor,
@@ -227,6 +228,15 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
     return result;
   }, [snapshot, weights, optionsSummary, fvTrend]);
 
+  // Regime state for the Market tab's dot on every screen; null when
+  // the artifact is missing or below the 200-close minimum (tab then
+  // reads plain "Market").
+  const regimeState = useMemo(() => {
+    if (!marketRegime) return null;
+    const signal = computeMarketRegime(marketRegime.closes);
+    return signal.state === "insufficient-data" ? null : signal.state;
+  }, [marketRegime]);
+
   const industries = useMemo(() => {
     if (!ranked) return [] as string[];
     const set = new Set<string>();
@@ -319,6 +329,7 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
         <PortfolioScreen
           portfolio={portfolio}
           evaluation={evaluation}
+          regimeState={regimeState}
           onPortfolioChange={handlePortfolioChange}
           onSelectStock={(symbol) =>
             navigate(`/stock/${encodeURIComponent(symbol)}`)
@@ -336,6 +347,7 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
       <main className="app">
         <CapitalPlanScreen
           rankedRows={buckets.ranked}
+          regimeState={regimeState}
           onSelectTab={(tab) => navigate(tabToHash(tab))}
           onSelectStock={(symbol) =>
             navigate(`/stock/${encodeURIComponent(symbol)}`)
@@ -351,6 +363,7 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
       <ResultsScreen
         snapshot={snapshot}
         ranked={ranked}
+        regimeState={regimeState}
         industry={industry}
         weights={weights}
         optionsSummary={optionsSummary}
