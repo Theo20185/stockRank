@@ -23,12 +23,13 @@ describe("<App /> — results screen (default route)", () => {
     expect(screen.getByRole("table", { name: /ranked stocks/i })).toBeInTheDocument();
   });
 
-  it("renders Composite, Portfolio, and Plan tabs", () => {
+  it("renders Composite, Portfolio, Plan, and Market tabs", () => {
     render(<App initialSnapshot={makeTestSnapshot()} />);
     const tabs = within(screen.getByRole("navigation", { name: /sections/i }));
     expect(tabs.getByRole("button", { name: /composite/i })).toBeInTheDocument();
     expect(tabs.getByRole("button", { name: /portfolio/i })).toBeInTheDocument();
     expect(tabs.getByRole("button", { name: /^plan$/i })).toBeInTheDocument();
+    expect(tabs.getByRole("button", { name: /^market$/i })).toBeInTheDocument();
     // Turnaround section was removed 2026-04-26.
     expect(tabs.queryByRole("button", { name: /turnaround/i })).toBeNull();
   });
@@ -60,6 +61,35 @@ describe("<App /> — navigation", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: /capital plan/i }),
     ).toBeInTheDocument();
+  });
+
+  it("switches to the Market Regime screen when the Market tab is clicked", async () => {
+    const user = userEvent.setup();
+    // 200 closes at 100 ending with 120 → Risk On.
+    const end = Date.UTC(2026, 11, 11);
+    const closes = Array.from({ length: 200 }, (_, i) => ({
+      date: new Date(end - (199 - i) * 86400000).toISOString().slice(0, 10),
+      close: i === 199 ? 120 : 100,
+    }));
+    render(
+      <App
+        initialSnapshot={makeTestSnapshot()}
+        initialMarketRegime={{
+          schemaVersion: 1,
+          symbol: "^GSPC",
+          retrievedAt: "2026-12-12T01:00:00.000Z",
+          currentPrice: 121,
+          currentPriceTime: "2026-12-11T21:00:00.000Z",
+          closes,
+        }}
+      />,
+    );
+    const tabs = within(screen.getByRole("navigation", { name: /sections/i }));
+    await user.click(tabs.getByRole("button", { name: /^market$/i }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: /market regime/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Risk On")).toBeInTheDocument();
   });
 
   it("opens the Filters screen when an Industry chip is tapped", async () => {

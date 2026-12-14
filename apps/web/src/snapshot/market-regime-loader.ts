@@ -1,0 +1,26 @@
+import type { MarketRegimeArtifact } from "@stockrank/core";
+import { MARKET_REGIME_SCHEMA_VERSION } from "@stockrank/core";
+
+/**
+ * Loads the market-regime sidecar written by the ingest side
+ * (packages/data/src/market-regime). Returns null on any failure —
+ * missing file, malformed JSON, unsupported schema, network error —
+ * and the Market screen renders a plain "data not available" message
+ * instead of a signal (same contract as the options-summary loader).
+ */
+
+const REGIME_URL = `${import.meta.env.BASE_URL}data/market-regime.json`;
+
+export async function loadMarketRegime(
+  fetchImpl: typeof fetch = fetch,
+): Promise<MarketRegimeArtifact | null> {
+  try {
+    const response = await fetchImpl(REGIME_URL);
+    if (!response.ok) return null;
+    const body = (await response.json()) as MarketRegimeArtifact;
+    if (body.schemaVersion !== MARKET_REGIME_SCHEMA_VERSION) return null;
+    return body;
+  } catch {
+    return null;
+  }
+}

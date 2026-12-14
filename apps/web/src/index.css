@@ -1852,3 +1852,120 @@ input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ─── Market Regime screen (#/regime) ──────────────────────────────── */
+
+.regime {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 560px;
+}
+
+.regime__status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+/* The state is always carried by the text label; color is reinforcement. */
+.regime__chip {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.regime__chip--on {
+  background: var(--positive);
+}
+
+.regime__chip--off {
+  background: var(--negative);
+}
+
+.regime__distance {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.regime__distance-label {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+/* The at-a-glance answer: what to hold today. */
+.regime__action {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.regime__guidance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.regime__rule {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.regime__rule-note {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.regime__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-3);
+}
+
+.regime__stat {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.regime__stat-label {
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+.regime__stat-value {
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.regime__stat-sub {
+  font-size: var(--fs-tiny);
+  color: var(--text-muted);
+}
+
+.regime__disclaimer {
+  margin: 0;
+  font-size: var(--fs-tiny);
+  color: var(--text-faint);
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-3);
+}

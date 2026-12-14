@@ -29,6 +29,20 @@ export type {
   FvTrendSample,
 } from "./fv-trend.js";
 export type {
+  MarketRegimeArtifact,
+  MarketRegimeClose,
+  MarketRegimeSignal,
+} from "./market-regime.js";
+export {
+  computeMarketRegime,
+  pctDistance,
+  MARKET_REGIME_INDEX_SYMBOL,
+  MARKET_REGIME_LOOKBACK,
+  MARKET_REGIME_RISK_ON_INSTRUMENT,
+  MARKET_REGIME_RISK_OFF_INSTRUMENT,
+  MARKET_REGIME_SCHEMA_VERSION,
+} from "./market-regime.js";
+export type {
   BasePosition,
   CashPosition,
   OptionPosition,

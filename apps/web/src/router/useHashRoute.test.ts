@@ -30,6 +30,11 @@ describe("parseRoute", () => {
     expect(parseRoute("/filters")).toEqual({ name: "filters" });
   });
 
+  it("returns regime for /regime", () => {
+    expect(parseRoute("/regime")).toEqual({ name: "regime" });
+    expect(parseRoute("#/regime")).toEqual({ name: "regime" });
+  });
+
   it("returns stock with the parsed symbol for /stock/:symbol", () => {
     expect(parseRoute("/stock/INTC")).toEqual({ name: "stock", symbol: "INTC" });
     expect(parseRoute("#/stock/BRK.B")).toEqual({ name: "stock", symbol: "BRK.B" });

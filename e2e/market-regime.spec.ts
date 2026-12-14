@@ -1,0 +1,103 @@
+/**
+ * End-to-end tests for the Market Regime screen. Unlike plan.spec.ts
+ * (which deliberately pins behavior on the committed production data),
+ * this spec stubs `data/market-regime.json` with `page.route` fixtures:
+ * the committed artifact can only ever exhibit ONE state, and the brief
+ * for this page requires both Risk On and Risk Off to be exercised.
+ * Everything else (bundle, router, loader) is the real built app.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+/** 200 completed closes at `base` ending 2026-12-11, last one overridden. */
+function closes(base: number, lastClose: number) {
+  const end = Date.UTC(2026, 11, 11);
+  return Array.from({ length: 200 }, (_, i) => ({
+    date: new Date(end - (199 - i) * 86400000).toISOString().slice(0, 10),
+    close: i === 199 ? lastClose : base,
+  }));
+}
+
+function artifact(overrides: Record<string, unknown>) {
+  return {
+    schemaVersion: 1,
+    symbol: "^GSPC",
+    retrievedAt: "2026-12-12T01:00:00.000Z",
+    currentPrice: 6050,
+    currentPriceTime: "2026-12-11T21:00:00.000Z",
+    closes: closes(100, 120),
+    ...overrides,
+  };
+}
+
+async function stubRegime(page: Page, body: unknown): Promise<void> {
+  await page.route("**/data/market-regime.json", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+test.describe("Market Regime screen — e2e", () => {
+  test("risk-on: values, chip, and explanation render", async ({ page }) => {
+    await stubRegime(page, artifact({}));
+    await page.goto("/#/regime");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: /market regime/i }),
+    ).toBeVisible();
+
+    // Chip label (state never conveyed by color alone).
+    await expect(page.getByText("Risk On", { exact: true })).toBeVisible();
+
+    // The three values: current price, last close (with date), average.
+    const current = page.getByRole("group", { name: /current price/i });
+    await expect(current.getByText("$6050.00")).toBeVisible();
+    const last = page.getByRole("group", { name: /last close/i });
+    await expect(last.getByText("$120.00")).toBeVisible();
+    await expect(last.getByText("2026-12-11")).toBeVisible();
+    const avg = page.getByRole("group", { name: /200-day average/i });
+    await expect(avg.getByText("$100.10")).toBeVisible();
+
+    // Signed distance + explanation + rule + disclaimer.
+    await expect(page.getByText("+19.88%")).toBeVisible();
+    await expect(page.getByText(/hold SPXL \(3× daily S&P 500\)/i)).toBeVisible();
+    await expect(page.getByText(/next trading day/i)).toBeVisible();
+    await expect(page.getByText(/not investment advice/i)).toBeVisible();
+  });
+
+  test("risk-off: chip and BIL guidance render", async ({ page }) => {
+    await stubRegime(page, artifact({ closes: closes(100, 80) }));
+    await page.goto("/#/regime");
+
+    await expect(page.getByText("Risk Off", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(/hold BIL or another near-risk-free/i),
+    ).toBeVisible();
+    await expect(page.getByText("-19.92%")).toBeVisible();
+    const last = page.getByRole("group", { name: /last close/i });
+    await expect(last.getByText("$80.00")).toBeVisible();
+  });
+
+  test("insufficient data: plain message, no signal chip", async ({ page }) => {
+    await stubRegime(page, artifact({ closes: closes(100, 100).slice(0, 120) }));
+    await page.goto("/#/regime");
+
+    await expect(
+      page.getByText(/only 120 of the 200 daily closes/i),
+    ).toBeVisible();
+    await expect(page.getByText("Risk On", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Risk Off", { exact: true })).toHaveCount(0);
+  });
+
+  test("Market tab is reachable from the results screen", async ({ page }) => {
+    await stubRegime(page, artifact({}));
+    await page.goto("/");
+    const tabs = page.getByRole("navigation", { name: /sections/i });
+    await tabs.getByRole("button", { name: /^market$/i }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /market regime/i }),
+    ).toBeVisible();
+  });
+});

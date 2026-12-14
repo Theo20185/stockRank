@@ -17,7 +17,7 @@ import {
   type PlanPrefs,
 } from "../snapshot/plan-prefs-loader.js";
 
-export type PlanTab = "composite" | "portfolio" | "plan";
+export type PlanTab = "composite" | "portfolio" | "plan" | "regime";
 
 export type CapitalPlanScreenProps = {
   rankedRows: RankedRow[];
@@ -196,6 +196,9 @@ export function CapitalPlanScreen({
         </button>
         <button type="button" aria-pressed={true} onClick={() => onSelectTab("plan")}>
           Plan
+        </button>
+        <button type="button" aria-pressed={false} onClick={() => onSelectTab("regime")}>
+          Market
         </button>
       </nav>
 

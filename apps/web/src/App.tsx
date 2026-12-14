@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type {
   FvTrendArtifact,
+  MarketRegimeArtifact,
   OptionsSummary,
   Portfolio,
   Snapshot,
@@ -21,6 +22,7 @@ import { loadOptionsSummary } from "./snapshot/options-summary-loader.js";
 import { loadOptionsView } from "./snapshot/options-loader.js";
 import { applyFvTrend, loadFvTrend } from "./snapshot/fv-trend-loader.js";
 import { loadPortfolio, savePortfolio } from "./snapshot/portfolio-loader.js";
+import { loadMarketRegime } from "./snapshot/market-regime-loader.js";
 import { useSpaxxRate } from "./lib/spaxx-rate.js";
 import { useHashRoute } from "./router/useHashRoute.js";
 import { bucketRows } from "@stockrank/ranking";
@@ -29,12 +31,14 @@ import { FiltersScreen } from "./screens/FiltersScreen.js";
 import { StockDetailScreen } from "./screens/StockDetailScreen.js";
 import { PortfolioScreen } from "./screens/PortfolioScreen.js";
 import { CapitalPlanScreen } from "./screens/CapitalPlanScreen.js";
+import { MarketRegimeScreen } from "./screens/MarketRegimeScreen.js";
 
-type TabName = "composite" | "portfolio" | "plan";
+type TabName = "composite" | "portfolio" | "plan" | "regime";
 
 function tabToHash(tab: TabName): string {
   if (tab === "composite") return "/";
   if (tab === "plan") return "/plan";
+  if (tab === "regime") return "/regime";
   return "/portfolio";
 }
 
@@ -47,9 +51,11 @@ export type AppProps = {
   initialFvTrend?: FvTrendArtifact | null;
   /** Provided in tests to short-circuit the portfolio fetch. */
   initialPortfolio?: Portfolio;
+  /** Provided in tests to short-circuit the market-regime fetch. */
+  initialMarketRegime?: MarketRegimeArtifact | null;
 };
 
-export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, initialPortfolio }: AppProps = {}) {
+export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, initialPortfolio, initialMarketRegime }: AppProps = {}) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(
     initialSnapshot ?? null,
   );
@@ -61,6 +67,9 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
   );
   const [portfolio, setPortfolio] = useState<Portfolio>(
     initialPortfolio ?? EMPTY_PORTFOLIO,
+  );
+  const [marketRegime, setMarketRegime] = useState<MarketRegimeArtifact | null>(
+    initialMarketRegime ?? null,
   );
   const [error, setError] = useState<string | null>(null);
   const [weights, setWeights] = useState<CategoryWeights>(DEFAULT_WEIGHTS);
@@ -111,6 +120,17 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
     if (initialPortfolio !== undefined) return;
     setPortfolio(loadPortfolio());
   }, [initialPortfolio]);
+
+  useEffect(() => {
+    if (initialMarketRegime !== undefined) return;
+    let cancelled = false;
+    loadMarketRegime().then((a) => {
+      if (!cancelled) setMarketRegime(a);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialMarketRegime]);
 
   // Load per-symbol options JSONs for every option-holding symbol so
   // the portfolio screen can show live bid/ask + mark-to-market P&L.
@@ -272,6 +292,17 @@ export function App({ initialSnapshot, initialOptionsSummary, initialFvTrend, in
           onBack={() => navigate("/")}
           fvTrendSamples={trendSamples}
           rationale={rationale}
+        />
+      </main>
+    );
+  }
+
+  if (route.name === "regime") {
+    return (
+      <main className="app">
+        <MarketRegimeScreen
+          artifact={marketRegime}
+          onSelectTab={(tab) => navigate(tabToHash(tab))}
         />
       </main>
     );

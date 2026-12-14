@@ -16,8 +16,8 @@ export type ResultsScreenProps = {
   industry: string | null;
   weights: CategoryWeights;
   optionsSummary?: OptionsSummary | null;
-  tab: "composite" | "portfolio" | "plan";
-  onSelectTab: (tab: "composite" | "portfolio" | "plan") => void;
+  tab: "composite" | "portfolio" | "plan" | "regime";
+  onSelectTab: (tab: "composite" | "portfolio" | "plan" | "regime") => void;
   onSelectStock: (symbol: string) => void;
   onEditFilters: () => void;
 };
@@ -95,6 +95,13 @@ export function ResultsScreen({
           onClick={() => onSelectTab("plan")}
         >
           Plan
+        </button>
+        <button
+          type="button"
+          aria-pressed={tab === "regime"}
+          onClick={() => onSelectTab("regime")}
+        >
+          Market
         </button>
       </nav>
 

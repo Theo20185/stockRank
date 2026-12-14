@@ -202,6 +202,20 @@ async function main(): Promise<void> {
   console.log("\n=== refresh: fv-trend ===");
   await runStreaming("npm", ["run", "fv-trend"]);
 
+  // Market-regime sidecar (^GSPC closes + quote for the Market tab).
+  // Best-effort like the drift check: a Yahoo hiccup leaves the
+  // previous committed artifact in place (the page shows its
+  // retrievedAt, so staleness is visible) rather than killing a
+  // 30-minute refresh.
+  console.log("\n=== refresh: market regime ===");
+  try {
+    await runStreaming("npm", ["run", "market-regime"]);
+  } catch (err) {
+    console.warn(
+      `market-regime failed (non-fatal): ${err instanceof Error ? err.message : err}`,
+    );
+  }
+
   if (!args.skipTests) {
     console.log("\n=== refresh: tests ===");
     await runStreaming("npx", ["vitest", "run"]);

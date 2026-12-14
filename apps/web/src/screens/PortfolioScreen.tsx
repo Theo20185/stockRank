@@ -16,7 +16,7 @@ export type PortfolioScreenProps = {
   portfolio: Portfolio;
   evaluation: PortfolioEvaluation;
   onSelectStock: (symbol: string) => void;
-  onSelectTab: (tab: "composite" | "portfolio" | "plan") => void;
+  onSelectTab: (tab: "composite" | "portfolio" | "plan" | "regime") => void;
   /** Persist the new portfolio (form add / row delete). */
   onPortfolioChange: (next: Portfolio) => void;
 };
@@ -80,6 +80,9 @@ export function PortfolioScreen({
         </button>
         <button type="button" aria-pressed={false} onClick={() => onSelectTab("plan")}>
           Plan
+        </button>
+        <button type="button" aria-pressed={false} onClick={() => onSelectTab("regime")}>
+          Market
         </button>
       </nav>
 

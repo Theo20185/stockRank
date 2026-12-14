@@ -4,6 +4,7 @@ export type Route =
   | { name: "results" }
   | { name: "portfolio" }
   | { name: "plan" }
+  | { name: "regime" }
   | { name: "filters" }
   | { name: "stock"; symbol: string };
 
@@ -17,6 +18,7 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "/" || path === "/results") return { name: "results" };
   if (path === "/portfolio") return { name: "portfolio" };
   if (path === "/plan") return { name: "plan" };
+  if (path === "/regime") return { name: "regime" };
   if (path === "/filters") return { name: "filters" };
   const stockMatch = path.match(/^\/stock\/(.+)$/);
   if (stockMatch) return { name: "stock", symbol: decodeURIComponent(stockMatch[1]!) };
