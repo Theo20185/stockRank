@@ -27,10 +27,22 @@ ranking / fair-value / options logic in any way.
   standout gates are surfaced here: the 10-month SMA (G1m, Δtail
   +4.0 pp, the pre-registered primary) and within-25%-of-12-month-high
   (G3, Δtail +10.6 pp).
-- **Value**: the p25 gate has **no return edge** — confirmed five
-  times (2026-08-21 → 2026-11-03). `upsideToP25Pct` is framing, not
+- **Value**: the p25 gate has **no return edge** — confirmed six
+  times (2026-08-21 → 2026-12-17). `upsideToP25Pct` is framing, not
   alpha. The dot answers the user's question ("does the conservative
-  estimate still show upside?") without implying prediction.
+  estimate still show upside?") without implying prediction. The
+  full-engine backtest (`docs/backtest-full-engine-2026-12-17.md`)
+  measured its tail behavior directly for the first time: value-green
+  names hit the −25%/12m tail ~2.9 pp **more** often (CIs exclude
+  zero) — a cheapness flag with a fatter left tail, never a safety
+  signal.
+- **The dots are independent answers, not a compound buy light**: the
+  full-engine backtest tested "enter when both dots are green"
+  (PIT p25 sidecar + the same robustness battery) and it is **not
+  supported** — Δtail12 −1.1 pp, ~6% coverage (~16 names), and the
+  pair inherits the value dot's adverse selection. The trend dot
+  re-confirmed SUPPORTED through the shipped composite (+4.2 pp,
+  3/3 regimes). Never render or describe the pair as one signal.
 - **Caveat carried into the UI copy**: the trend gate's cost
   concentrates in V-shaped recoveries (2019-22 failers beat passers
   by 2–3 pp at 12 m). The trend dot is a "wait" flag for timing an

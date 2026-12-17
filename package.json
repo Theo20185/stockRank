@@ -21,6 +21,7 @@
     "backtest": "tsx scripts/backtest.ts",
     "backtest-ic": "tsx --max-old-space-size=8192 scripts/backtest-ic.ts",
     "backtest-trend-gate": "tsx --max-old-space-size=8192 scripts/backtest-trend-gate.ts",
+    "backtest-full-engine": "tsx --max-old-space-size=8192 scripts/backtest-full-engine.ts",
     "fv-trend": "tsx scripts/compute-fv-trend.ts",
     "market-regime": "tsx packages/data/src/market-regime/fetch-cli.ts",
     "refresh-cik": "tsx packages/data/src/edgar/refresh-cik-cli.ts"
