@@ -337,6 +337,7 @@ function ExpirationSection({
         fairValue={fvRange}
         scenario={scenario}
         spaxxRate={spaxxRate}
+        trendFail={row.trend?.state === "fail"}
       />
     </section>
   );

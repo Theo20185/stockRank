@@ -324,3 +324,51 @@ describe("<PortfolioScreen />", () => {
     expect(screen.getByText("SPAXX")).toBeInTheDocument();
   });
 });
+
+describe("<PortfolioScreen /> — entry-signal dots (docs/specs/entry-signals.md)", () => {
+  it("renders Value/Trend dots beside the stock-row symbol from the embedded ranked row", () => {
+    const snap: RankedSnapshot = {
+      ...EMPTY_SNAPSHOT,
+      universeSize: 1,
+      rows: [
+        {
+          symbol: "AAPL", name: "Apple", sector: "Tech", industry: "Consumer Electronics",
+          marketCap: 3e12, price: 160, bid: 159.5, ask: 160.1,
+          composite: 80, industryRank: 1, universeRank: 1,
+          pctOffYearHigh: 5, pctAboveYearLow: 50,
+          categoryScores: { valuation: 60, health: 60, quality: 60, shareholderReturn: 60, growth: 60, momentum: 60 },
+          factorDetails: [], missingFactors: [],
+          fairValue: null,
+          negativeEquity: false, optionsLiquid: true,
+          annualDividend: 0, fvTrend: "insufficient_data",
+          trend: {
+            state: "fail",
+            aboveSma10m: false,
+            nearHigh: true,
+            smaDistancePct: -3.3,
+            pctOffYearHigh: 5,
+          },
+        } as RankedSnapshot["rows"][number],
+      ],
+    };
+    const portfolio: Portfolio = {
+      updatedAt: "2026-05-26T00:00:00Z",
+      positions: [{
+        kind: "stock", id: "s1", entryDate: "2025-01-01",
+        symbol: "AAPL", shares: 100, costBasis: 15000,
+      }],
+    };
+    render(
+      <PortfolioScreen
+        portfolio={portfolio}
+        evaluation={evaluatePortfolio(portfolio, snap)}
+        onSelectStock={vi.fn()}
+        onSelectTab={vi.fn()}
+        onPortfolioChange={vi.fn()}
+      />,
+    );
+    const stocksSection = screen.getByRole("region", { name: /stock positions/i });
+    expect(stocksSection.querySelectorAll(".signal-dot").length).toBe(2);
+    expect(stocksSection.querySelectorAll(".signal-dot--bad").length).toBe(1);
+  });
+});

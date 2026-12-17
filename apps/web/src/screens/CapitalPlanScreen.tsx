@@ -7,6 +7,7 @@ import {
 } from "@stockrank/ranking";
 import { AppHeader } from "../components/AppHeader.js";
 import { RegimeDot } from "../components/RegimeDot.js";
+import { StockSignals } from "../components/StockSignals.js";
 import { formatPercent, formatPrice } from "../lib/format.js";
 import {
   loadOptionsView,
@@ -283,6 +284,7 @@ export function CapitalPlanScreen({
           excludedSymbols={excludedSymbols}
           onToggleExclude={toggleExclude}
           onSelectStock={onSelectStock}
+          rankedRows={rankedRows}
         />
       )}
 
@@ -438,6 +440,7 @@ function PlanTable({
   excludedSymbols,
   onToggleExclude,
   onSelectStock,
+  rankedRows,
 }: {
   plan: CapitalPlan;
   selectedMonth: string;
@@ -445,7 +448,11 @@ function PlanTable({
   excludedSymbols: ReadonlySet<string>;
   onToggleExclude: (symbol: string) => void;
   onSelectStock: (symbol: string) => void;
+  rankedRows: RankedRow[];
 }) {
+  // Entry-signal lookup (docs/specs/entry-signals.md) — the plan table
+  // is the CSP veto moment, so each symbol carries its Value/Trend dots.
+  const rowBySymbol = new Map(rankedRows.map((r) => [r.symbol, r]));
   // Tag each item with its position in the unfiltered plan so the
   // ordinal column reflects composite rank, not visible-row index.
   // Hiding zero-contract rows then leaves gaps in the numbering
@@ -496,6 +503,10 @@ function PlanTable({
                 >
                   {item.symbol}
                 </button>
+                <StockSignals
+                  trend={rowBySymbol.get(item.symbol)?.trend}
+                  fairValue={rowBySymbol.get(item.symbol)?.fairValue}
+                />
                 {selectedMonth &&
                   yearMonthOf(item.expirationDate) !== selectedMonth && (
                     <span

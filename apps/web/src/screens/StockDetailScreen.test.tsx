@@ -176,3 +176,47 @@ describe("<StockDetailScreen />", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("<StockDetailScreen /> — entry-check strip (docs/specs/entry-signals.md)", () => {
+  it("renders value and trend chips with magnitudes", () => {
+    vi.stubGlobal("fetch", stubFetch404());
+    const row: RankedRow = {
+      ...SAMPLE_ROW,
+      fairValue: {
+        range: { p25: 131.6, median: 140.2, p75: 151.8 },
+        current: 107.81,
+        upsideToP25Pct: 22.1,
+        upsideToMedianPct: 30.0,
+        confidence: "medium",
+      } as RankedRow["fairValue"],
+      trend: {
+        state: "fail",
+        aboveSma10m: false,
+        nearHigh: true,
+        smaDistancePct: -4.2,
+        pctOffYearHigh: 18.7,
+      },
+    };
+    render(<StockDetailScreen row={row} symbol="DECK" onBack={() => {}} />);
+    const strip = screen.getByRole("region", { name: /entry check/i });
+    expect(strip).toHaveTextContent("Value: +22% to conservative FV");
+    expect(strip).toHaveTextContent("Trend: below 10-mo avg · 19% off 52-wk high");
+    const chips = strip.querySelectorAll(".entry-chip");
+    expect(chips.length).toBe(2);
+    expect(chips[0]!.className).toContain("entry-chip--good");
+    expect(chips[1]!.className).toContain("entry-chip--bad");
+    vi.unstubAllGlobals();
+  });
+
+  it("renders gray chips when the signals are unknown", () => {
+    vi.stubGlobal("fetch", stubFetch404());
+    render(<StockDetailScreen row={SAMPLE_ROW} symbol="DECK" onBack={() => {}} />);
+    const strip = screen.getByRole("region", { name: /entry check/i });
+    expect(strip).toHaveTextContent("Value: no fair-value estimate");
+    expect(strip).toHaveTextContent("Trend: insufficient price history");
+    const chips = strip.querySelectorAll(".entry-chip");
+    expect(chips[0]!.className).toContain("entry-chip--na");
+    expect(chips[1]!.className).toContain("entry-chip--na");
+    vi.unstubAllGlobals();
+  });
+});

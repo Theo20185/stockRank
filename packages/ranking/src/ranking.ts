@@ -1,4 +1,5 @@
 import type { CompanySnapshot } from "@stockrank/core";
+import { computeStockTrend } from "@stockrank/core";
 import { percentRank } from "./percentile.js";
 import { FACTORS } from "./factors.js";
 import type { FactorDef } from "./factors.js";
@@ -131,7 +132,18 @@ function buildIneligibleRow(company: CompanySnapshot): RankedRow {
     annualDividend,
     fvTrend: "insufficient_data",
     fundamentalsDirection: "insufficient_data",
+    trend: trendFor(company),
   };
+}
+
+/** Entry trend signal (docs/specs/entry-signals.md) — display-only,
+ * stamped on every row so all surfaces read one computation. */
+function trendFor(company: CompanySnapshot) {
+  return computeStockTrend({
+    monthlyCloses: company.monthlyCloses,
+    price: company.quote.price,
+    yearHigh: company.quote.yearHigh,
+  });
 }
 
 type SortableRow = {
@@ -304,6 +316,7 @@ function assembleRow(
     // loaded fv-trend.json. "declining" demotes the row to Watch.
     fvTrend: "insufficient_data",
     fundamentalsDirection: computeFundamentalsDirection(raw.company),
+    trend: trendFor(raw.company),
   };
 }
 

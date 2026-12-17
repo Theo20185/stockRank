@@ -11,6 +11,12 @@ import {
 } from "../lib/format.js";
 import { FairValueBar } from "./FairValueBar.js";
 import { FvTrendSparkline } from "./FvTrendSparkline.js";
+import {
+  trendKindFor,
+  trendTitleFor,
+  valueKindFor,
+  valueTitleFor,
+} from "./StockSignals.js";
 
 const BUCKET_DISPLAY_LABEL: Record<BucketRationale["bucket"], string> = {
   ranked: "Candidate",
@@ -79,6 +85,17 @@ export function DrillDownPanel({ row, onClose, fvTrendSamples, rationale }: Dril
           </span>
         </p>
       </header>
+
+      {/* Entry-check strip (docs/specs/entry-signals.md): the same two
+          signals as the table dots, with full wording. Advisory only. */}
+      <section className="drill-down__entry-check" aria-label="Entry check">
+        <span className={`entry-chip entry-chip--${valueKindFor(row.fairValue)}`}>
+          {valueTitleFor(row.fairValue)}
+        </span>
+        <span className={`entry-chip entry-chip--${trendKindFor(row.trend)}`}>
+          {trendTitleFor(row.trend)}
+        </span>
+      </section>
 
       {rationale && (
         <section

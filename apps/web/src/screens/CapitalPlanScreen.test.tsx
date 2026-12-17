@@ -423,9 +423,12 @@ describe("<CapitalPlanScreen />", () => {
     const table = screen.getByRole("table", { name: /capital allocation plan/i });
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
-    // Ordinal is the first cell; ticker is the second.
+    // Ordinal is the first cell; the ticker is the symbol button in the
+    // second (the cell also carries the entry-signal dots' hidden text).
     const ordinals = rows.map((r) => within(r).getAllByRole("cell")[0]!.textContent);
-    const tickers = rows.map((r) => within(r).getAllByRole("cell")[1]!.textContent);
+    const tickers = rows.map(
+      (r) => within(r).getAllByRole("button")[0]!.textContent,
+    );
     expect(ordinals).toEqual(["1", "3"]);
     expect(tickers).toEqual(["AAA", "CCC"]);
   });
@@ -604,5 +607,39 @@ describe("<CapitalPlanScreen /> — assignment stress view", () => {
     await waitFor(() => {
       expect(screen.queryByRole("region", { name: /assignment stress/i })).toBeNull();
     });
+  });
+});
+
+describe("<CapitalPlanScreen /> — entry-signal dots (docs/specs/entry-signals.md)", () => {
+  const baseProps = {
+    onSelectTab: vi.fn(),
+    onSelectStock: vi.fn(),
+  };
+
+  it("renders signal dots beside plan-table symbols", async () => {
+    const failing: RankedRow = {
+      ...fakeRow("AAA"),
+      trend: {
+        state: "fail",
+        aboveSma10m: false,
+        nearHigh: false,
+        smaDistancePct: -6.1,
+        pctOffYearHigh: 41.0,
+      },
+    } as RankedRow;
+    render(
+      <CapitalPlanScreen
+        {...baseProps}
+        rankedRows={[failing]}
+        initialOptions={{
+          AAA: fakeOptionsView("AAA", { monthlyStrike: 50, monthlyBid: 1 }),
+        }}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: /capital allocation plan/i });
+    // Value dot (gray — fixture has no fair value) + trend dot (red).
+    expect(table.querySelectorAll(".signal-dot").length).toBe(2);
+    expect(table.querySelectorAll(".signal-dot--bad").length).toBe(1);
+    expect(within(table).getByText("Trend fail")).toHaveClass("visually-hidden");
   });
 });

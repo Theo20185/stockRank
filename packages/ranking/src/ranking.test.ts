@@ -169,3 +169,68 @@ describe("rank() — tie-breaking and missing data", () => {
     expect(r.categoryScores.valuation).not.toBeNull();
   });
 });
+
+describe("rank() — entry trend signal (docs/specs/entry-signals.md)", () => {
+  const tenMonths = (closes: number[]) =>
+    closes.map((close, i) => ({
+      date: `2026-${String(i + 1).padStart(2, "0")}-01`,
+      close,
+    }));
+
+  it("stamps a trend signal computed from monthlyCloses and the quote", () => {
+    const universe = makeUniverse(10);
+    universe[0] = makeCompany({
+      symbol: "S00",
+      industry: "Industrial Conglomerates",
+      sector: "Industrials",
+      // Flat 10-month series: newest == SMA, tie passes. Default quote
+      // (price 100, yearHigh 110) is 9.09% off the high → nearHigh.
+      monthlyCloses: tenMonths(Array(10).fill(100)),
+    });
+    const result = rank({ companies: universe, snapshotDate: "2026-04-20" });
+    const row = result.rows.find((r) => r.symbol === "S00")!;
+    expect(row.trend.state).toBe("pass");
+    expect(row.trend.aboveSma10m).toBe(true);
+    expect(row.trend.nearHigh).toBe(true);
+  });
+
+  it("leaves the SMA leg null when monthlyCloses is absent (old snapshots)", () => {
+    const result = rank({
+      companies: makeUniverse(10),
+      snapshotDate: "2026-04-20",
+    });
+    const row = result.rows[0]!;
+    expect(row.trend.aboveSma10m).toBeNull();
+    expect(row.trend.nearHigh).toBe(true);
+    expect(row.trend.state).toBeNull();
+  });
+
+  it("stamps the trend signal on ineligible rows too", () => {
+    const universe = makeUniverse(10);
+    universe.push(
+      makeCompany({
+        symbol: "BAD",
+        industry: "Industrial Conglomerates",
+        sector: "Industrials",
+        annual: [], // no fundamentals → fails the §4 quality floor
+        monthlyCloses: tenMonths([...Array(9).fill(100), 50]),
+        quote: {
+          price: 50,
+          yearHigh: 110,
+          yearLow: 40,
+          volume: 0,
+          averageVolume: 1_000_000,
+          bid: null,
+          ask: null,
+        },
+      }),
+    );
+    const result = rank({ companies: universe, snapshotDate: "2026-04-20" });
+    const row = result.ineligibleRows.find((r) => r.symbol === "BAD");
+    expect(row).toBeDefined();
+    // Below the 10-month SMA and 54% off the high → fail on both legs.
+    expect(row!.trend.state).toBe("fail");
+    expect(row!.trend.aboveSma10m).toBe(false);
+    expect(row!.trend.nearHigh).toBe(false);
+  });
+});

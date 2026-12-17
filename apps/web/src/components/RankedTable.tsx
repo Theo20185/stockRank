@@ -7,6 +7,7 @@ import {
   formatScore,
 } from "../lib/format.js";
 import { FairValueBar } from "./FairValueBar.js";
+import { StockSignals } from "./StockSignals.js";
 
 export type SortKey =
   | "universeRank"
@@ -141,6 +142,7 @@ export function RankedTable({
               </th>
             ))}
             <th>Symbol · Price</th>
+            <th className="ranked-table__signals-th">Signals</th>
             <th className="hide-mobile">Name</th>
             <th className="hide-mobile">Fair value</th>
           </tr>
@@ -182,6 +184,9 @@ export function RankedTable({
                     </span>
                   )}
                   <span className="ranked-table__price">{formatPrice(row.price)}</span>
+                </td>
+                <td className="ranked-table__signals">
+                  <StockSignals trend={row.trend} fairValue={row.fairValue} />
                 </td>
                 <td className="hide-mobile">{row.name}</td>
                 <td className="hide-mobile">

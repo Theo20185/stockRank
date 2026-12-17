@@ -232,6 +232,49 @@ describe("<OptionsPanel /> — single trade-comparison table per expiration", ()
     expect(screen.getByText("assignment risk")).toBeInTheDocument();
   });
 
+  it("renders downtrend chips on option rows when the trend gate fails (docs/specs/entry-signals.md)", async () => {
+    const row = fakeRow({
+      trend: {
+        state: "fail",
+        aboveSma10m: false,
+        nearHigh: false,
+        smaDistancePct: -9.1,
+        pctOffYearHigh: 31.2,
+      },
+    } as Partial<RankedRow>);
+    render(
+      <OptionsPanel
+        symbol="DECK"
+        row={row}
+        loader={loaderReturning({ status: "loaded", view: fakeView() })}
+      />,
+    );
+    await screen.findByRole("table", { name: /trade comparison/i });
+    // Both option rows (covered call + CSP) flag the failing trend gate.
+    expect(screen.getAllByText("downtrend").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("renders no downtrend chip when the trend gate passes", async () => {
+    const row = fakeRow({
+      trend: {
+        state: "pass",
+        aboveSma10m: true,
+        nearHigh: true,
+        smaDistancePct: 3.0,
+        pctOffYearHigh: 8.0,
+      },
+    } as Partial<RankedRow>);
+    render(
+      <OptionsPanel
+        symbol="DECK"
+        row={row}
+        loader={loaderReturning({ status: "loaded", view: fakeView() })}
+      />,
+    );
+    await screen.findByRole("table", { name: /trade comparison/i });
+    expect(screen.queryByText("downtrend")).not.toBeInTheDocument();
+  });
+
   it("renders ITM chip on in-the-money puts", async () => {
     const view = fakeView();
     view.expirations[0]!.puts[0]!.inTheMoney = true;

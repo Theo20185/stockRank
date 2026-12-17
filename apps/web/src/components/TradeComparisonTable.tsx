@@ -19,6 +19,10 @@ export type TradeComparisonTableProps = {
   /** Override the SPAXX rate used by computeTradeComparison. Falls
    * back to the package default when omitted. */
   spaxxRate?: number;
+  /** True when the symbol fails the entry trend gate
+   * (docs/specs/entry-signals.md) — appends a "downtrend" chip to the
+   * option rows beside assignment-risk. Advisory only. */
+  trendFail?: boolean;
 };
 
 const SCENARIO_LABEL: Record<ProjectedEndCase, string> = {
@@ -48,7 +52,10 @@ type Row = {
   leg: TradeLeg | null;
 };
 
-function buildCallDetail(call: CoveredCall): { detail: string; chips: string[] } {
+function buildCallDetail(
+  call: CoveredCall,
+  trendFail: boolean,
+): { detail: string; chips: string[] } {
   const c = call.contract;
   const ivPct = c.impliedVolatility !== null ? `${(c.impliedVolatility * 100).toFixed(0)}%` : "—";
   const detail = `K=${formatPrice(c.strike)} · bid ${formatPrice(c.bid)} · ${c.daysToExpiry}d · IV ${ivPct} · OI ${c.openInterest}`;
@@ -59,10 +66,14 @@ function buildCallDetail(call: CoveredCall): { detail: string; chips: string[] }
   }
   if (call.shortDated) chips.push("short-dated");
   if (call.assignmentRisk) chips.push("assignment risk");
+  if (trendFail) chips.push("downtrend");
   return { detail, chips };
 }
 
-function buildPutDetail(put: CashSecuredPut): { detail: string; chips: string[] } {
+function buildPutDetail(
+  put: CashSecuredPut,
+  trendFail: boolean,
+): { detail: string; chips: string[] } {
   const c = put.contract;
   const ivPct = c.impliedVolatility !== null ? `${(c.impliedVolatility * 100).toFixed(0)}%` : "—";
   const detail = `K=${formatPrice(c.strike)} · bid ${formatPrice(c.bid)} · ${c.daysToExpiry}d · IV ${ivPct} · OI ${c.openInterest}`;
@@ -74,6 +85,7 @@ function buildPutDetail(put: CashSecuredPut): { detail: string; chips: string[] 
   if (put.shortDated) chips.push("short-dated");
   if (put.inTheMoney) chips.push("ITM");
   if (put.assignmentRisk) chips.push("assignment risk");
+  if (trendFail) chips.push("downtrend");
   return { detail, chips };
 }
 
@@ -85,6 +97,7 @@ export function TradeComparisonTable({
   fairValue,
   scenario,
   spaxxRate,
+  trendFail = false,
 }: TradeComparisonTableProps) {
   const callPick = expiration.coveredCalls[0] ?? null;
   const putPick = expiration.puts[0] ?? null;
@@ -108,8 +121,8 @@ export function TradeComparisonTable({
       : null,
   });
 
-  const callDetail = callPick ? buildCallDetail(callPick) : null;
-  const putDetail = putPick ? buildPutDetail(putPick) : null;
+  const callDetail = callPick ? buildCallDetail(callPick, trendFail) : null;
+  const putDetail = putPick ? buildPutDetail(putPick, trendFail) : null;
 
   const rows: Row[] = [
     { label: "Buy outright", leg: result.trades.buyOutright },

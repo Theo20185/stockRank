@@ -1989,6 +1989,63 @@ input:focus-visible {
   background: var(--negative);
 }
 
+/* ─── Per-stock entry check (Value + Trend chips + dots) ───────────── */
+
+.drill-down__entry-check {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.entry-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.entry-chip--good {
+  background: var(--positive);
+}
+
+.entry-chip--bad {
+  background: var(--negative);
+}
+
+.entry-chip--na {
+  background: var(--text-faint);
+}
+
+
+.signal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.signal-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.signal-dot--good {
+  background: var(--positive);
+}
+
+.signal-dot--bad {
+  background: var(--negative);
+}
+
+.signal-dot--na {
+  background: var(--border);
+}
+
 /* Text for assistive tech only (state never conveyed by color alone). */
 .visually-hidden {
   position: absolute;

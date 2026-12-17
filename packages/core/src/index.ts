@@ -33,6 +33,12 @@ export type {
   MarketRegimeClose,
   MarketRegimeSignal,
 } from "./market-regime.js";
+export type { StockTrendInput, StockTrendSignal } from "./stock-trend.js";
+export {
+  computeStockTrend,
+  STOCK_TREND_NEAR_HIGH_PCT,
+  STOCK_TREND_SMA_MONTHS,
+} from "./stock-trend.js";
 export {
   computeMarketRegime,
   pctDistance,

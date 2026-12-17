@@ -143,6 +143,16 @@ export type RankedRow = {
    * pre-COVID. The field stays for UI drill-down visibility.
    */
   fundamentalsDirection: import("./fundamentals.js").FundamentalsDirection;
+
+  /**
+   * Per-stock entry trend signal (docs/specs/entry-signals.md): the
+   * two standout gates from the 2026-12-16 trend-gate backtest —
+   * above the 10-month SMA and within 25% of the 52-week high.
+   * Stamped by rank() from the company snapshot (monthlyCloses +
+   * quote). Display-only: never read by bucketing, factors, or
+   * fair value. Distinct from fvTrend (fair-value band drift).
+   */
+  trend: import("@stockrank/core").StockTrendSignal;
 };
 
 export type RankedSnapshot = {

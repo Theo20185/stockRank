@@ -11,6 +11,7 @@ import type {
 import { MILESTONE_LABELS, SELL_SIGNAL_LABELS } from "@stockrank/ranking";
 import { AppHeader } from "../components/AppHeader.js";
 import { RegimeDot } from "../components/RegimeDot.js";
+import { StockSignals } from "../components/StockSignals.js";
 import { AddPositionForm } from "../components/AddPositionForm.js";
 
 export type PortfolioScreenProps = {
@@ -239,6 +240,7 @@ function StockSection({
                   >
                     {e.position.symbol}
                   </button>
+                  <StockSignals trend={e.row?.trend} fairValue={e.row?.fairValue} />
                 </td>
                 <td>{e.position.entryDate}</td>
                 <td className="num">{e.position.shares}</td>
@@ -344,6 +346,7 @@ function OptionCard({
     pairedStock,
     isInTheMoney,
     isNearExpiration,
+    row,
   } = evaluation;
   const direction = o.contracts > 0 ? "Long" : "Short";
   const cls = `portfolio__option-card portfolio__option-card--${o.contracts > 0 ? "long" : "short"}${isExpired ? " portfolio__option-card--expired" : ""}`;
@@ -358,6 +361,7 @@ function OptionCard({
           >
             {o.symbol}
           </button>
+          <StockSignals trend={row?.trend} fairValue={row?.fairValue} />
           <span className="portfolio__option-spec">
             {" "}{direction} {Math.abs(o.contracts)} {o.optionType.toUpperCase()}{" "}
             ${o.strike.toFixed(2)} exp {o.expiration}

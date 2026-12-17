@@ -120,6 +120,10 @@ export type OptionEvaluation = {
   projection: import("../options/types.js").ExpirationProjection | null;
   /** Underlying price from the snapshot (null when not in snapshot). */
   underlyingPrice: number | null;
+  /** The underlying's ranked row (null when not in snapshot) — lets
+   * the UI surface per-stock signals (entry trend/value dots) on
+   * option cards without a second lookup path. */
+  row: RankedRow | null;
   /** Days from snapshot date to expiration. Negative when expired. */
   daysToExpiration: number;
   isExpired: boolean;
@@ -426,7 +430,8 @@ function evaluateOption(
   stockById: Map<string, StockPosition>,
   optionQuoteLookup: OptionQuoteLookup | undefined,
 ): OptionEvaluation {
-  const underlyingPrice = rowsBySymbol.get(position.symbol)?.price ?? null;
+  const row = rowsBySymbol.get(position.symbol) ?? null;
+  const underlyingPrice = row?.price ?? null;
   const daysToExpiration = daysBetween(snapshot.snapshotDate, position.expiration);
   const isExpired = daysToExpiration < 0;
   const cashAtEntry = position.contracts > 0 ? -position.premium : position.premium;
@@ -479,6 +484,7 @@ function evaluateOption(
     markToMarketPnlDollars,
     projection,
     underlyingPrice,
+    row,
     daysToExpiration,
     isExpired,
     cashAtEntry,

@@ -200,6 +200,40 @@ describe("evaluatePortfolio — option positions", () => {
     expect(e.annualizedPremiumYield).toBeNull(); // long has no collateral
   });
 
+  it("embeds the underlying's ranked row (null when not in snapshot) for UI signals", () => {
+    const opt = option({
+      symbol: "AAPL",
+      optionType: "put",
+      contracts: -1,
+      strike: 200,
+      expiration,
+      premium: 350,
+    });
+    const portfolio: Portfolio = { updatedAt: "2026-04-26T00:00:00Z", positions: [opt] };
+    const snap = snapshot(
+      [makeRow({ symbol: "AAPL", composite: 70, price: 220 })],
+      snapshotDate,
+    );
+    const e = evaluatePortfolio(portfolio, snap).positions[0]!;
+    if (e.kind !== "option") throw new Error("expected option");
+    expect(e.row?.symbol).toBe("AAPL");
+
+    const missing = option({
+      symbol: "GONE",
+      optionType: "put",
+      contracts: -1,
+      strike: 50,
+      expiration,
+      premium: 100,
+    });
+    const e2 = evaluatePortfolio(
+      { updatedAt: "2026-04-26T00:00:00Z", positions: [missing] },
+      snap,
+    ).positions[0]!;
+    if (e2.kind !== "option") throw new Error("expected option");
+    expect(e2.row).toBeNull();
+  });
+
   it("short call (covered) annualizes premium yield against paired stock cost basis", () => {
     const stk = stock({ symbol: "AAPL", shares: 100, costBasis: 18000 });
     const opt = option({
