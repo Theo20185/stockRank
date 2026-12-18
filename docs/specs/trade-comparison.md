@@ -1,6 +1,13 @@
 # Spec: Trade Comparison P&L
 
-**Status:** draft. Extends `docs/specs/options.md` by turning each
+**Status: RETIRED 2026-12-18.** Removed with the options layer (see the
+retirement banner in `options.md`): the trade-comparison table rendered
+inside the per-stock Options panel and the Plan tab, both deleted. The
+`computeTradeComparison` module and its UI component were removed; the
+SPAXX-baseline framing lives on only in this document. The body below is
+preserved as a historical record of the retired design.
+
+**Status (historical):** draft. Extends `docs/specs/options.md` by turning each
 per-stock options view into a side-by-side projected-P&L comparison
 across four mutually-exclusive trade types. Answers "given this stock,
 this expiration, and my view of fair value — which deployment of

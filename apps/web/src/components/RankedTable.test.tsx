@@ -30,7 +30,6 @@ function row(symbol: string, overrides: Partial<RankedRow> = {}): RankedRow {
     missingFactors: [],
     fairValue: null,
     negativeEquity: false,
-    optionsLiquid: true,
     annualDividend: 0,
     fvTrend: "insufficient_data",
     fundamentalsDirection: "insufficient_data",

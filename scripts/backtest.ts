@@ -876,7 +876,6 @@ function backtestRowAt(
     const augmented: RankedRow = {
       ...rankedRow,
       fairValue: fv,
-      optionsLiquid: true, // gate-off — see spec Decision 4
     };
     candidateGateOff = classifyRow(augmented) === "ranked";
   }

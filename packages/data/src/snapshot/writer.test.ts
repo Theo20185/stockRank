@@ -102,13 +102,13 @@ describe("writeSnapshot", () => {
     try {
       // Sibling artifacts the writer must not touch.
       await writeFile(join(dir, "fv-trend.json"), "{}", "utf8");
-      await writeFile(join(dir, "options-summary.json"), "{}", "utf8");
+      await writeFile(join(dir, "fv-trend.json"), "{}", "utf8");
 
       await writeSnapshot(makeSnapshot({ snapshotDate: "2026-04-23" }), dir);
 
       const files = await readdir(dir);
       expect(files).toContain("fv-trend.json");
-      expect(files).toContain("options-summary.json");
+      expect(files).toContain("fv-trend.json");
       expect(files).toContain("snapshot-2026-04-23.json");
       expect(files).toContain("snapshot-latest.json");
     } finally {

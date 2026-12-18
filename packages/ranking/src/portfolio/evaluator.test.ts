@@ -51,7 +51,6 @@ function makeRow(overrides: Partial<RankedRow> & {
     missingFactors: [],
     fairValue: null,
     negativeEquity: false,
-    optionsLiquid: true,
     annualDividend: 0,
     fvTrend: "insufficient_data",
     fundamentalsDirection: "insufficient_data",
@@ -571,10 +570,12 @@ describe("evaluatePortfolio — summary aggregation", () => {
 });
 
 /**
- * 2026-05-26: portfolio shows unrealized P&L using actual bid/ask
- * from refresh time (no live fetch — refresh writes snapshot.quote.bid
- * and per-symbol option JSON chain bids/asks). The evaluator computes
- * a market-bid-based P&L on top of the existing close-price-based one.
+ * 2026-05-26: portfolio shows stock unrealized P&L using the actual
+ * bid from refresh time (no live fetch — refresh writes
+ * snapshot.quote.bid/ask). The evaluator computes a market-bid-based
+ * P&L on top of the existing close-price-based one. (The option-leg
+ * mark-to-market variant was removed 2026-12-18 with the options
+ * layer — option positions are intrinsic-only.)
  */
 describe("evaluatePortfolio — bid-based G/L (refresh-time live quotes)", () => {
   it("computes bidPnl on a stock using snapshot bid (not close price)", () => {
@@ -615,80 +616,4 @@ describe("evaluatePortfolio — bid-based G/L (refresh-time live quotes)", () =>
     expect(eval0.bidPnlPct).toBeNull();
   });
 
-  it("computes markToMarketPnl on a SHORT put using the chain ask (cost to close)", () => {
-    // Short 1 put: sold at $3.00 premium ($300). Current ask = $1.60.
-    // Cost to close = $1.60 × 100 = $160. P&L = $300 − $160 = +$140.
-    const row = makeRow({ symbol: "AAPL", composite: 70, price: 160 });
-    const snap = snapshot([row]);
-    const portfolio: Portfolio = {
-      updatedAt: "2026-05-26T00:00:00Z",
-      positions: [
-        option({
-          symbol: "AAPL",
-          optionType: "put",
-          contracts: -1, // SHORT
-          strike: 150,
-          expiration: "2026-06-19",
-          premium: 300,
-        }),
-      ],
-    };
-    const lookup = () => ({ bid: 1.5, ask: 1.6 });
-    const result = evaluatePortfolio(portfolio, snap, { optionQuoteLookup: lookup });
-    const opt = result.positions[0]!;
-    if (opt.kind !== "option") return;
-    expect(opt.currentBid).toBe(1.5);
-    expect(opt.currentAsk).toBe(1.6);
-    expect(opt.markToMarketPnlDollars).toBeCloseTo(140, 2);
-  });
-
-  it("computes markToMarketPnl on a LONG put using the chain bid (sell-back proceeds)", () => {
-    // Long 1 put: paid $3.00 premium ($300). Current bid = $1.50.
-    // Sell-back proceeds = $1.50 × 100 = $150. P&L = $150 − $300 = −$150.
-    const row = makeRow({ symbol: "AAPL", composite: 70, price: 160 });
-    const snap = snapshot([row]);
-    const portfolio: Portfolio = {
-      updatedAt: "2026-05-26T00:00:00Z",
-      positions: [
-        option({
-          symbol: "AAPL",
-          optionType: "put",
-          contracts: 1, // LONG
-          strike: 150,
-          expiration: "2026-06-19",
-          premium: 300,
-        }),
-      ],
-    };
-    const lookup = () => ({ bid: 1.5, ask: 1.6 });
-    const result = evaluatePortfolio(portfolio, snap, { optionQuoteLookup: lookup });
-    const opt = result.positions[0]!;
-    if (opt.kind !== "option") return;
-    expect(opt.markToMarketPnlDollars).toBeCloseTo(-150, 2);
-  });
-
-  it("yields null markToMarketPnl when no chain quote is available for the contract", () => {
-    const row = makeRow({ symbol: "AAPL", composite: 70, price: 160 });
-    const snap = snapshot([row]);
-    const portfolio: Portfolio = {
-      updatedAt: "2026-05-26T00:00:00Z",
-      positions: [
-        option({
-          symbol: "AAPL",
-          optionType: "put",
-          contracts: -1,
-          strike: 150,
-          expiration: "2026-06-19",
-          premium: 300,
-        }),
-      ],
-    };
-    // No lookup → contract has no quote
-    const result = evaluatePortfolio(portfolio, snap);
-    const opt = result.positions[0]!;
-    if (opt.kind !== "option") return;
-    expect(opt.currentBid).toBeNull();
-    expect(opt.currentAsk).toBeNull();
-    expect(opt.markToMarketPnlDollars).toBeNull();
-  });
 });

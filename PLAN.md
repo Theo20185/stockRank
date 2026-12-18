@@ -222,8 +222,9 @@ gap and we fix it before shipping.**
       dedicated enrichment step in the local ingest. Particularly
       needed for foreign-domiciled positions blocked by FMP free tier.
 - [ ] Optional: snapshot history view (compare two dates).
-- [ ] Optional: covered-call strike helper using fair-value targets
-      (would still need an options-chain data source).
+- [x] ~~Optional: covered-call strike helper using fair-value targets~~
+      (options layer built, validated as no-edge, and removed
+      2026-12-18 — see docs/specs/options.md retirement banner).
 
 ## 7. Known risks / open questions
 

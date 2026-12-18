@@ -6,7 +6,7 @@ import { MARKET_REGIME_SCHEMA_VERSION } from "@stockrank/core";
  * (packages/data/src/market-regime). Returns null on any failure —
  * missing file, malformed JSON, unsupported schema, network error —
  * and the Market screen renders a plain "data not available" message
- * instead of a signal (same contract as the options-summary loader).
+ * instead of a signal (same contract as the fv-trend loader).
  */
 
 const REGIME_URL = `${import.meta.env.BASE_URL}data/market-regime.json`;

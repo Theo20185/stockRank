@@ -25,10 +25,8 @@ export {
   MILESTONE_LABELS,
   SELL_SIGNAL_LABELS,
   type CashEvaluation,
-  type EvaluatePortfolioOptions,
   type OptionEvaluation,
   type OptionMilestone,
-  type OptionQuoteLookup,
   type PortfolioEvaluation,
   type PortfolioSummary,
   type PositionEvaluation,
@@ -52,25 +50,6 @@ export type {
   RankedRow,
   RankedSnapshot,
 } from "./types.js";
-export { buildExpirationView, buildOptionsView } from "./options/index.js";
-export { buildCapitalPlan } from "./options/capital-plan.js";
-export type {
-  CapitalPlan,
-  CapitalPlanCandidate,
-  CapitalPlanInput,
-  CapitalPlanItem,
-} from "./options/capital-plan.js";
-export type {
-  CashSecuredPut,
-  CashSecuredPutAnchor,
-  CashSecuredPutLabel,
-  CoveredCall,
-  CoveredCallAnchor,
-  CoveredCallLabel,
-  ExpirationProjection,
-  ExpirationView,
-  OptionsView,
-} from "./options/types.js";
 export {
   projectFromQuarterlySamples,
 } from "./projections/projection.js";
@@ -80,10 +59,9 @@ export type {
   ProjectionInput,
   ProjectionResult,
 } from "./projections/projection.js";
-export { computeCallReturns, computePutReturns } from "./options/returns.js";
-export { estimateCallPremiumPct } from "./options/premium-estimate.js";
-export { snapStrike } from "./options/strike-snap.js";
-export { computeTradeComparison, SPAXX_RATE } from "./trade-comparison/index.js";
+// Backtest-only premium model (no live-chain analog in the app since
+// the options layer was retired 2026-12-18 — docs/specs/options.md).
+export { estimateCallPremiumPct } from "./backtest/premium-estimate.js";
 export {
   bootstrapMeanCi,
   groupBy,
@@ -94,12 +72,6 @@ export {
   wilsonInterval,
 } from "./stats.js";
 export type { Interval } from "./stats.js";
-export type {
-  ProjectedEndCase,
-  TradeComparison,
-  TradeKey,
-  TradeLeg,
-} from "./trade-comparison/types.js";
 export {
   classifyNonRecovery,
   didRecover,

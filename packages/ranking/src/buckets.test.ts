@@ -36,7 +36,6 @@ function row(opts: {
   missingCategories?: CategoryKey[];
   fairValue?: FairValue | null;
   negativeEquity?: boolean;
-  optionsLiquid?: boolean;
   fvTrend?: import("@stockrank/core").FvTrend;
   fundamentalsDirection?: import("./fundamentals.js").FundamentalsDirection;
   industry?: string;
@@ -71,7 +70,6 @@ function row(opts: {
     missingFactors: [],
     fairValue: opts.fairValue === undefined ? fv(20) : opts.fairValue,
     negativeEquity: opts.negativeEquity ?? false,
-    optionsLiquid: opts.optionsLiquid ?? true,
     annualDividend: 0,
     fvTrend: opts.fvTrend ?? "insufficient_data",
     fundamentalsDirection: opts.fundamentalsDirection ?? "insufficient_data",
@@ -95,10 +93,6 @@ describe("classifyRow", () => {
     // (2026-10-28, gap -0.83%/yr on 5x better band coverage). The band
     // is informational context; floors + composite decide buckets.
     expect(classifyRow(row({ fairValue: fvAtP25() }))).toBe("ranked");
-  });
-
-  it("ranked: illiquid options chain does NOT demote from ranked (share-purchase strategy still actionable)", () => {
-    expect(classifyRow(row({ optionsLiquid: false }))).toBe("ranked");
   });
 
   it("ranked: declining FV trend does NOT demote (Phase 4C H10 rejected the filter)", () => {

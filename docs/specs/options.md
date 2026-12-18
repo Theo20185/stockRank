@@ -1,6 +1,23 @@
 # Spec: Options Workflow
 
-**Status:** draft. Builds on `fair-value.md` (anchors define strikes) and
+**Status: RETIRED 2026-12-18.** The options layer was removed from the
+app and the daily refresh: the 2026-06-11 strategy validation rejected
+every CSP/CC configuration against simply holding (options = discipline,
+not alpha; see `docs/backtest-production-rule-2026-06-11.md` and the
+2026-04-26 engine-alpha correction), and the user now handles any
+options work manually at the broker. Removed: the Plan tab, the
+per-stock Options panel, the Best Call/Put columns, the nightly chain
+fetch, `public/data/options/` + `options-summary.json`, and the
+premarket refresh guard (which existed only to avoid Yahoo's stub
+premarket chains). Kept: portfolio option-position tracking
+(intrinsic-only, `packages/ranking/src/portfolio/evaluator.ts`), the
+closed-form premium
+estimator (backtest-only, now `packages/ranking/src/backtest/
+premium-estimate.ts`), and the dated chain archive
+`data/options-archive/` (frozen — no new appends). The body below is
+preserved as a historical record of the retired design.
+
+**Status (historical):** draft. Builds on `fair-value.md` (anchors define strikes) and
 the Yahoo provider (chains via `yahoo-finance2`'s `options()` method,
 confirmed live on 2026-04-20). Implementation gated on `fair-value.md`
 shipping first.

@@ -28,7 +28,7 @@ const DATED_SNAPSHOT_RE = /^snapshot-\d{4}-\d{2}-\d{2}\.json$/;
  * Write is atomic per file: data is written to a `.tmp` sibling and
  * renamed into place, so a crashed run never leaves a half-written
  * JSON file. Non-snapshot artifacts in `outDir` (fv-trend.json,
- * options-summary.json, etc.) are untouched.
+ * fv-trend.json, etc.) are untouched.
  */
 export async function writeSnapshot(
   snapshot: Snapshot,

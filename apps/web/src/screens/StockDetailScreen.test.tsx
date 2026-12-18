@@ -3,8 +3,8 @@ import { render, screen } from "@testing-library/react";
 import type { RankedRow } from "@stockrank/ranking";
 import { StockDetailScreen } from "./StockDetailScreen.js";
 
-// Stub global fetch so OptionsPanel's default loader doesn't blow up in
-// jsdom — its rendered state isn't what this test cares about.
+// Stub global fetch so nothing in the tree accidentally reaches the
+// network in jsdom.
 function stubFetch404() {
   return vi.fn(async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
 }
@@ -28,19 +28,17 @@ const SAMPLE_ROW: RankedRow = {
   missingFactors: [],
   fairValue: null,
   negativeEquity: false,
-  optionsLiquid: true,
   annualDividend: 0,
   fvTrend: "insufficient_data",
 };
 
 describe("<StockDetailScreen />", () => {
-  it("renders DrillDownPanel and OptionsPanel side-by-side when a row is supplied", () => {
+  it("renders the DrillDownPanel — and no options panel (layer removed 2026-12-18)", () => {
     vi.stubGlobal("fetch", stubFetch404());
     render(<StockDetailScreen row={SAMPLE_ROW} symbol="DECK" onBack={() => {}} />);
     // Drill-down panel is an <aside> → "complementary" role
     expect(screen.getByRole("complementary", { name: /detail for DECK/i })).toBeInTheDocument();
-    // Options panel is a <section> → "region" role
-    expect(screen.getByRole("region", { name: /options for DECK/i })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /options for DECK/i })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 

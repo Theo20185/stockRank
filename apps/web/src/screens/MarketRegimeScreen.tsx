@@ -12,7 +12,7 @@ import { formatPrice } from "../lib/format.js";
 export type MarketRegimeScreenProps = {
   /** null = sidecar missing/unreadable → plain unavailable message. */
   artifact: MarketRegimeArtifact | null;
-  onSelectTab: (tab: "composite" | "portfolio" | "plan" | "regime") => void;
+  onSelectTab: (tab: "composite" | "portfolio" | "regime") => void;
 };
 
 /** Signed percentage, always carrying its sign: "+1.93%" / "-0.40%". */
@@ -41,9 +41,6 @@ function SectionTabs({
       </button>
       <button type="button" aria-pressed={false} onClick={() => onSelectTab("portfolio")}>
         Portfolio
-      </button>
-      <button type="button" aria-pressed={false} onClick={() => onSelectTab("plan")}>
-        Plan
       </button>
       <button type="button" aria-pressed={true} onClick={() => onSelectTab("regime")}>
         Market

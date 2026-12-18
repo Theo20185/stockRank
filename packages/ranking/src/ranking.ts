@@ -128,7 +128,6 @@ function buildIneligibleRow(company: CompanySnapshot): RankedRow {
     missingFactors: [],
     fairValue: null,
     negativeEquity,
-    optionsLiquid: false,
     annualDividend,
     fvTrend: "insufficient_data",
     fundamentalsDirection: "insufficient_data",
@@ -308,9 +307,6 @@ function assembleRow(
     missingFactors: missing,
     fairValue: null,
     negativeEquity,
-    // Default true; the web layer flips this to false when the loaded
-    // options-summary doesn't have both call and put data for the symbol.
-    optionsLiquid: true,
     annualDividend,
     // Default insufficient_data; the web layer overrides from the
     // loaded fv-trend.json. "declining" demotes the row to Watch.

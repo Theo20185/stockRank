@@ -112,7 +112,7 @@ describe("<PortfolioScreen />", () => {
           categoryScores: { valuation: 60, health: 60, quality: 60, shareholderReturn: 60, growth: 60, momentum: 60 },
           factorDetails: [], missingFactors: [],
           fairValue: null,
-          negativeEquity: false, optionsLiquid: true,
+          negativeEquity: false,
           annualDividend: 0, fvTrend: "insufficient_data",
         } as RankedSnapshot["rows"][number],
       ],
@@ -139,7 +139,7 @@ describe("<PortfolioScreen />", () => {
     expect(stocksSection).toHaveTextContent(/\$950/);
   });
 
-  it("renders 'projected price/FV at expiry' on the option card when projection is available", () => {
+  it("renders option cards intrinsic-only — no bid/ask or projection rows (options layer removed 2026-12-18)", () => {
     const portfolio: Portfolio = {
       updatedAt: "2026-05-29T00:00:00Z",
       positions: [
@@ -156,32 +156,7 @@ describe("<PortfolioScreen />", () => {
         },
       ],
     };
-    // Quote lookup returns a projection along with bid/ask.
-    const evaluation = evaluatePortfolio(portfolio, EMPTY_SNAPSHOT, {
-      optionQuoteLookup: () => ({
-        bid: 1.5,
-        ask: 1.6,
-        projection: {
-          daysAhead: 21,
-          fvP25: 145,
-          fvMedian: 160,
-          fvP75: 175,
-          price: 155,
-          fvSlopePctPerYear: 6.2,
-          priceSlopePctPerYear: 3.1,
-          fvRSquared: 0.71,
-          priceRSquared: 0.42,
-          fvConfidence: "high",
-          priceConfidence: "medium",
-          fvCapped: false,
-          priceCapped: false,
-          fvFallback: false,
-          priceFallback: false,
-          fvWindowSize: 8,
-          priceWindowSize: 8,
-        },
-      }),
-    });
+    const evaluation = evaluatePortfolio(portfolio, EMPTY_SNAPSHOT);
     render(
       <PortfolioScreen
         portfolio={portfolio}
@@ -192,11 +167,10 @@ describe("<PortfolioScreen />", () => {
       />,
     );
     const section = screen.getByRole("region", { name: /option positions/i });
-    expect(section).toHaveTextContent(/Projected price at expiry/i);
-    expect(section).toHaveTextContent(/\$155\.00/);
-    expect(section).toHaveTextContent(/\$145\.00.*\$175\.00/);
-    expect(section).toHaveTextContent(/medium/);
-    expect(section).toHaveTextContent(/high/);
+    expect(section).toHaveTextContent(/intrinsic-only/i);
+    expect(section).not.toHaveTextContent(/Projected price at expiry/i);
+    expect(section).not.toHaveTextContent(/Bid \/ Ask/i);
+    expect(section).not.toHaveTextContent(/Mark-to-market/i);
   });
 
   it("renders an option section + milestone scenarios when an option exists", () => {
@@ -237,7 +211,7 @@ describe("<PortfolioScreen />", () => {
           categoryScores: { valuation: 50, health: 50, quality: 50, shareholderReturn: 50, growth: 50, momentum: 50 },
           factorDetails: [], missingFactors: [],
           fairValue: null,
-          negativeEquity: false, optionsLiquid: true,
+          negativeEquity: false,
           annualDividend: 0, fvTrend: "insufficient_data",
         } as RankedSnapshot["rows"][number],
       ],
@@ -278,7 +252,7 @@ describe("<PortfolioScreen />", () => {
           categoryScores: { valuation: 50, health: 50, quality: 50, shareholderReturn: 50, growth: 50, momentum: 50 },
           factorDetails: [], missingFactors: [],
           fairValue: null,
-          negativeEquity: false, optionsLiquid: true,
+          negativeEquity: false,
           annualDividend: 0, fvTrend: "insufficient_data",
         } as RankedSnapshot["rows"][number],
       ],
@@ -339,7 +313,7 @@ describe("<PortfolioScreen /> — entry-signal dots (docs/specs/entry-signals.md
           categoryScores: { valuation: 60, health: 60, quality: 60, shareholderReturn: 60, growth: 60, momentum: 60 },
           factorDetails: [], missingFactors: [],
           fairValue: null,
-          negativeEquity: false, optionsLiquid: true,
+          negativeEquity: false,
           annualDividend: 0, fvTrend: "insufficient_data",
           trend: {
             state: "fail",

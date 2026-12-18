@@ -15,9 +15,9 @@ describe("parseRoute", () => {
     expect(parseRoute("#/portfolio")).toEqual({ name: "portfolio" });
   });
 
-  it("returns plan for /plan", () => {
-    expect(parseRoute("/plan")).toEqual({ name: "plan" });
-    expect(parseRoute("#/plan")).toEqual({ name: "plan" });
+  it("/plan (removed with the options layer) falls back to results", () => {
+    expect(parseRoute("/plan")).toEqual({ name: "results" });
+    expect(parseRoute("#/plan")).toEqual({ name: "results" });
   });
 
   it("/turnaround (removed) falls back to results", () => {

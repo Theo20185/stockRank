@@ -33,10 +33,9 @@ export async function loadFvTrend(
  * failure / pre-trend snapshots) keep "insufficient_data".
  *
  * Mutates the rows in place — callers pass freshly ranked rows
- * (App.tsx recomputes them per weights change inside its useMemo),
- * mirroring the optionsLiquid override beside it. Since the H10
- * removal the trend is informational only: it renders in the
- * drill-down panel and the rationale weaknesses, never in bucketing.
+ * (App.tsx recomputes them per weights change inside its useMemo).
+ * Since the H10 removal the trend is informational only: it renders in
+ * the drill-down panel and the rationale weaknesses, never in bucketing.
  */
 export function applyFvTrend(
   rows: RankedRow[],

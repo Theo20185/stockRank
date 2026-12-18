@@ -76,7 +76,6 @@ function row(opts: {
     missingFactors: [],
     fairValue: opts.fairValue === undefined ? fv() : opts.fairValue,
     negativeEquity: opts.negativeEquity ?? false,
-    optionsLiquid: true,
     annualDividend: 0,
     fvTrend: opts.fvTrend ?? "insufficient_data",
     fundamentalsDirection: "insufficient_data",

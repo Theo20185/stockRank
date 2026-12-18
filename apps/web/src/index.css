@@ -425,49 +425,6 @@ main.app--message h1 {
 
 /* ─── Options panel (stock-detail screen) ──────────────────────────── */
 
-.options-panel {
-  background: var(--surface);
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  margin-top: var(--sp-3);
-}
-
-.options-panel h3 {
-  font-size: var(--fs-tiny);
-  margin: 0;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
-}
-
-.options-panel__status,
-.options-panel__error,
-.options-panel__suppressed {
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  padding: var(--sp-2) 0;
-}
-
-.options-panel__error {
-  color: var(--danger, #c33);
-}
-
-.options-panel__suppressed {
-  background: var(--surface-2, #f3f3f3);
-  border-left: 3px solid var(--accent);
-  padding: var(--sp-2);
-  margin: 0;
-}
-
-.options-panel__status code {
-  background: var(--surface-2, #f3f3f3);
-  padding: 2px var(--sp-1);
-  border-radius: 3px;
-  font-size: 0.85em;
-}
 
 .options-exp {
   margin-top: var(--sp-4);
@@ -555,61 +512,6 @@ main.app--message h1 {
 
 /* ─── Trade comparison ─────────────────────────────────────────────── */
 
-.options-panel__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-.options-panel__controls {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-.options-panel__spaxx {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.options-panel__spaxx input {
-  width: 4em;
-  padding: 2px var(--sp-1);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.options-panel__scenario {
-  display: flex;
-  gap: var(--sp-1);
-}
-
-.options-panel__scenario button {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 2px var(--sp-2);
-  cursor: pointer;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.options-panel__scenario button[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-  font-weight: 600;
-}
 
 .trade-table__caption {
   display: flex;
@@ -1316,6 +1218,12 @@ main.app--message h1 {
   font-weight: 600;
 }
 
+.portfolio__option-note {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
 .portfolio__table {
   width: 100%;
   border-collapse: collapse;
@@ -1649,199 +1557,6 @@ main.app--message h1 {
 
 /* ─── Capital plan screen ─────────────────────────────────────────── */
 
-.plan__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
-  padding: var(--sp-3) 0;
-  align-items: flex-end;
-}
-
-.plan__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  font-size: var(--fs-small);
-  color: var(--text-muted);
-}
-
-.plan__field input {
-  min-height: var(--touch);
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: var(--fs-base);
-  min-width: 140px;
-}
-
-.plan__field--inline span {
-  display: block;
-  margin-bottom: var(--sp-1);
-}
-
-.plan__field--checkbox {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--touch);
-  cursor: pointer;
-  color: var(--text);
-  user-select: none;
-}
-
-.plan__field--checkbox input {
-  width: 18px;
-  height: 18px;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-.plan__modes {
-  display: flex;
-  gap: var(--sp-1);
-}
-
-.plan__modes button {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0 var(--sp-3);
-  min-height: var(--touch);
-  font-size: var(--fs-small);
-  cursor: pointer;
-  color: var(--text-muted);
-}
-
-.plan__modes button[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-  font-weight: 600;
-}
-
-.plan__summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-5);
-  padding: var(--sp-3) 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.plan__stat-label {
-  font-size: var(--fs-tiny);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.plan__stat-value {
-  font-size: var(--fs-h2);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.plan__stat-sub {
-  font-size: var(--fs-tiny);
-  color: var(--text-faint);
-}
-
-.plan__status {
-  padding: var(--sp-4) 0;
-  color: var(--text-muted);
-}
-
-.plan__assignment {
-  padding: var(--sp-3) var(--sp-4);
-  margin-top: var(--sp-3);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--negative, #c0504d);
-  border-radius: 4px;
-  color: var(--text-muted);
-}
-
-.plan__assignment h3 {
-  margin: 0 0 var(--sp-2);
-  font-size: var(--fs-tiny);
-  color: var(--text);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.plan__assignment p {
-  margin: 0;
-  font-size: var(--fs-small, 0.875rem);
-}
-
-.plan__assignment strong {
-  color: var(--text);
-}
-
-.plan-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: var(--sp-3);
-}
-
-.plan-table th,
-.plan-table td {
-  text-align: right;
-  padding: var(--sp-2) var(--sp-3);
-  border-bottom: 1px solid var(--border);
-  font-size: var(--fs-small);
-}
-
-.plan-table th:nth-child(1),
-.plan-table th:nth-child(2),
-.plan-table td:nth-child(1),
-.plan-table td:nth-child(2) {
-  text-align: left;
-}
-
-.plan-table__row--zero {
-  color: var(--text-faint);
-}
-
-.plan-table__row--excluded {
-  color: var(--text-faint);
-  text-decoration: line-through;
-  text-decoration-color: var(--text-faint);
-  background: var(--surface-alt);
-}
-
-.plan-table__row--excluded .plan-table__symbol {
-  color: var(--text-muted);
-}
-
-.plan-table__symbol {
-  background: transparent;
-  border: none;
-  padding: 0;
-  font: inherit;
-  color: var(--accent);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.plan-table__exclude {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2px var(--sp-2);
-  font-size: var(--fs-tiny);
-  cursor: pointer;
-  color: var(--text-muted);
-  text-decoration: none;
-}
-
-.plan-table__row--excluded .plan-table__exclude {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
 
 /* ─── Focus-visible: keyboard navigation hint ──────────────────────── */
 

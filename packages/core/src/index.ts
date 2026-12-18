@@ -17,12 +17,6 @@ export type {
 } from "./snapshot.js";
 export { SNAPSHOT_SCHEMA_VERSION, pctAboveLow, pctOffHigh } from "./snapshot.js";
 export type {
-  ContractQuote,
-  ExpirationGroup,
-  OptionsBestReturns,
-  OptionsSummary,
-} from "./options.js";
-export type {
   FvTrend,
   FvTrendEntry,
   FvTrendArtifact,

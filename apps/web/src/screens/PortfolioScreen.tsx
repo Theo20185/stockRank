@@ -18,7 +18,7 @@ export type PortfolioScreenProps = {
   portfolio: Portfolio;
   evaluation: PortfolioEvaluation;
   onSelectStock: (symbol: string) => void;
-  onSelectTab: (tab: "composite" | "portfolio" | "plan" | "regime") => void;
+  onSelectTab: (tab: "composite" | "portfolio" | "regime") => void;
   /** Market-regime state for the Market tab's dot; null/omitted = no dot. */
   regimeState?: "risk-on" | "risk-off" | null;
   /** Persist the new portfolio (form add / row delete). */
@@ -82,9 +82,6 @@ export function PortfolioScreen({
         </button>
         <button type="button" aria-pressed={true} onClick={() => onSelectTab("portfolio")}>
           Portfolio ({evaluation.summary.totalPositions})
-        </button>
-        <button type="button" aria-pressed={false} onClick={() => onSelectTab("plan")}>
-          Plan
         </button>
         <button type="button" aria-pressed={false} onClick={() => onSelectTab("regime")}>
           Market
@@ -315,6 +312,10 @@ function OptionSection({
   return (
     <section className="portfolio__section" aria-label="Option positions">
       <h2 className="portfolio__section-title">Options ({evals.length})</h2>
+      <p className="portfolio__option-note">
+        Option values are intrinsic-only — the app no longer loads chain
+        quotes. Check your broker for current marks before trading.
+      </p>
       <ul className="portfolio__option-list">
         {evals.map((e) => (
           <OptionCard
@@ -419,32 +420,6 @@ function OptionCard({
           <dt>Intrinsic value</dt>
           <dd>{evaluation.intrinsicDollars === null ? "—" : fmtDollars(evaluation.intrinsicDollars, 0)}</dd>
         </div>
-        <div>
-          <dt>Bid / Ask</dt>
-          <dd>
-            {evaluation.currentBid === null && evaluation.currentAsk === null
-              ? "—"
-              : `${evaluation.currentBid === null ? "—" : fmtDollars(evaluation.currentBid, 2)} / ${
-                  evaluation.currentAsk === null ? "—" : fmtDollars(evaluation.currentAsk, 2)
-                }`}
-          </dd>
-        </div>
-        <div>
-          <dt>Mark-to-market P&L</dt>
-          <dd
-            className={
-              evaluation.markToMarketPnlDollars === null
-                ? ""
-                : evaluation.markToMarketPnlDollars >= 0
-                  ? "portfolio__pnl--positive"
-                  : "portfolio__pnl--negative"
-            }
-          >
-            {evaluation.markToMarketPnlDollars === null
-              ? "—"
-              : fmtDollars(evaluation.markToMarketPnlDollars, 0)}
-          </dd>
-        </div>
         {evaluation.annualizedPremiumYield !== null && (
           <div>
             <dt>Annualized premium yield</dt>
@@ -452,32 +427,6 @@ function OptionCard({
               {evaluation.annualizedPremiumYield.toFixed(1)}%
             </dd>
           </div>
-        )}
-        {evaluation.projection !== null && (
-          <>
-            <div>
-              <dt>Projected price at expiry</dt>
-              <dd>
-                {`$${evaluation.projection.price.toFixed(2)} (${evaluation.projection.priceConfidence}, R²=${evaluation.projection.priceRSquared.toFixed(2)})`}
-                {evaluation.projection.priceCapped && (
-                  <span className="portfolio__chip portfolio__chip--capped" title="±50% cap clipped the regression">
-                    {" "}capped
-                  </span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>Projected FV at expiry</dt>
-              <dd>
-                {`$${evaluation.projection.fvP25.toFixed(2)}–$${evaluation.projection.fvP75.toFixed(2)} (${evaluation.projection.fvConfidence}, R²=${evaluation.projection.fvRSquared.toFixed(2)})`}
-                {evaluation.projection.fvCapped && (
-                  <span className="portfolio__chip portfolio__chip--capped" title="±50% cap clipped the regression">
-                    {" "}capped
-                  </span>
-                )}
-              </dd>
-            </div>
-          </>
         )}
       </dl>
       {evaluation.milestones.length > 0 && (

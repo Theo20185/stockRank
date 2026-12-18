@@ -49,8 +49,7 @@ precedent: `portfolio.ts`). Constants live beside it:
 The app is a static SPA on GitHub Pages; browser calls to Yahoo are
 CORS-blocked and there is no live-fetch path anywhere in the app —
 every page reads committed JSON under `public/data/`. The regime data
-follows the existing sidecar pattern (`options-summary.json`,
-`fv-trend.json`):
+follows the existing sidecar pattern (`fv-trend.json`):
 
 - `packages/data/src/market-regime/` — `mapper.ts` (Yahoo chart →
   artifact), `fetch-core.ts` (fetch + write), `fetch-cli.ts`
@@ -99,11 +98,12 @@ counts for the same reason.
 
 ## Page — `#/regime`
 
-Fourth "Market" tab in the sections nav (Results / Portfolio / Plan
-screens each add the button; the regime screen renders the same nav).
+"Market" tab in the sections nav (the Results / Portfolio screens
+each add the button; the regime screen renders the same nav — the Plan
+screen did too until the options layer was removed 2026-12-18).
 `MarketRegimeScreen` is pure render; `App.tsx` loads the artifact via
 `market-regime-loader.ts` (null on any failure → the page shows a
-"data not available" message, mirroring the options-summary loader).
+"data not available" message, mirroring the fv-trend loader).
 
 Shows: current price + retrieved time; last close + date; 200-day
 average; a **Risk On / Risk Off chip** (green `--positive` / red

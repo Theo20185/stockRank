@@ -16,12 +16,10 @@ names within them.
    exclude symbols where Yahoo's per-share fields are corrupted by phantom
    stock-split factors, and writes a single JSON snapshot.
 2. **Ranking engine** runs against the snapshot — quality-floor eligibility,
-   per-factor percentile within industry group, weighted-category composite,
-   plus a separate turnaround watchlist for fallen blue-chips that no
-   backward-looking ranker would surface.
+   per-factor percentile within industry group, weighted-category composite.
 3. **Fair-value module** computes a peer-cohort fair-value range (three
    anchors × three valuation metrics) with a confidence flag, useful as
-   exit-target and covered-call-strike anchors.
+   an exit-target anchor and entry framing.
 4. **Static web UI** loads the snapshot, shows the ranked table with industry
    filter and drill-down, and lets you tune the category weights live in
    the browser to see how the ranks change. The results page partitions
@@ -31,17 +29,16 @@ names within them.
    names (BKNG-class buyback-heavy companies) carry a `neg-eq` chip and
    are bucketed as **Watch** rather than Excluded — their null ROIC/P/B
    are structural, not coverage gaps.
-5. **Options workflow** — per-stock covered-call and cash-secured-put
-   tables anchored to the fair-value range tails (p25/median/p75). Strikes
-   snap to listed strikes; returns assume fill at the bid and hold to
-   expiry. LEAPS-preferred expiration selector with quarterly/monthly
-   fallback. Effective cost basis surfaced on both call and put rows.
-   The nightly ingest fetches chains for **every name in the Ranked
-   bucket** automatically and writes one JSON file per symbol, so the UI
-   never tells the user to run a CLI command. Watch and Excluded names
-   skip the chain fetch — those stocks aren't actionable buy candidates,
-   so paying the Yahoo round-trips for them is wasted budget. Stale
-   per-symbol files are pruned when stocks fall out of Ranked.
+5. **Per-stock entry signals** — advisory Value (upside to the
+   conservative fair-value tail) and Trend (10-month SMA + near-high)
+   dots on every row, backed by the trend-gate backtest. Display-only;
+   they never change ranks or buckets.
+
+(An options workflow — per-stock covered-call / cash-secured-put tables
+and a capital-plan allocator — was removed 2026-12-18 after the
+2026-06-11 validation found no configuration that beat simply holding;
+see the retirement banner in `docs/specs/options.md`. Portfolio option
+positions are still tracked, valued intrinsic-only.)
 
 The detailed methodology lives in [`docs/specs/`](./docs/specs/) — start with
 [PLAN.md](./PLAN.md) for the index.
@@ -56,23 +53,20 @@ stockRank/
 │   ├── ingestion.md                snapshot schema + orchestrator
 │   ├── ranking.md                  composite + turnaround
 │   ├── fair-value.md               three-anchor fair-value method
-│   ├── options.md                  covered-call + cash-secured-put workflow
+│   ├── options.md                  RETIRED options workflow (history)
 │   └── validation/                 case-study acceptance tests
 ├── packages/
-│   ├── core/                       domain types (snapshot, options shapes)
-│   ├── ranking/                    pure ranking + fair-value + options engine
+│   ├── core/                       domain types (snapshot shapes)
+│   ├── ranking/                    pure ranking + fair-value engine
 │   │   ├── buckets.ts              Ranked/Watch/Excluded classifier
-│   │   ├── fair-value/             three-anchor + outlier-defense
-│   │   └── options/                strike-snap, return math, view orchestrator
+│   │   └── fair-value/             three-anchor + outlier-defense
 │   └── data/                       providers + ingest CLI
 │       ├── fmp/                    FMP /stable/ provider
-│       ├── yahoo/                  Yahoo provider (default) + options provider
+│       ├── yahoo/                  Yahoo provider (default)
 │       ├── universe/               S&P 500 list + Wikipedia refresh
-│       ├── ingest/                 orchestrator + CLI
-│       └── options/                LEAPS-preferred selector + options:fetch CLI
+│       └── ingest/                 orchestrator + CLI
 ├── apps/web/                       Vite + React static site → GH Pages
 ├── public/data/                    committed snapshots (UI loads these)
-│   └── options/                    per-symbol options JSON (on-demand)
 ├── tests/fixtures/                 captured API fixtures
 └── .github/workflows/              CI: test + build + deploy on push
 ```
@@ -99,12 +93,6 @@ npm run ingest -- --symbols INTC,TGT,MSFT,AAPL --throttle 500
 # Use FMP instead (requires FMP_API_KEY in .env)
 npm run ingest -- --provider fmp
 
-# Skip the post-snapshot options fetch (faster iteration on the ranking layer)
-npm run ingest -- --no-options
-
-# Ad-hoc: refresh options for specific symbols outside the nightly cadence
-npm run options:fetch --workspace=@stockrank/data -- DECK NVO INCY
-
 # Refresh the S&P 500 universe from Wikipedia
 npm run universe:refresh --workspace=@stockrank/data
 
@@ -116,7 +104,7 @@ npm run dev --workspace=@stockrank/web
 ## Test discipline
 
 Every change ships with tests — see [PLAN.md §5](./PLAN.md). Currently
-**240 tests across 33 files** (Vitest + React Testing Library + MSW).
+**~840 tests across 79 files** (Vitest + React Testing Library + MSW).
 Acceptance criteria for the ranking engine are pinned to three real
 historical entries (NVO, TGT, INTC) in
 [`docs/specs/validation/case-study-2026-04-20.md`](./docs/specs/validation/case-study-2026-04-20.md).
@@ -157,13 +145,6 @@ The site is served at https://theo20185.github.io/stockRank/. The Vite
   `marketCap / sharesDiluted` against `quote.price` and excludes the
   symbol when they disagree by more than 50%. The exclusions show up
   as `price-consistency` errors in the snapshot.
-- **Options chains follow the Ranked bucket**: the nightly ingest fetches
-  chains only for stocks in the Ranked bucket — the actionable buy
-  candidates. Stocks in Watch or Excluded show "isn't in the Ranked
-  bucket on the latest snapshot" in the Options panel rather than chain
-  data. To force a chain fetch for a Watch / Excluded name, use
-  `npm run options:fetch -- SYMBOL`; the file persists until the next
-  ingest prunes it back out.
 
 ## License
 

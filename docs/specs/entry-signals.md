@@ -148,12 +148,13 @@ visually-hidden text and a `title` tooltip with magnitudes, e.g.
 2. **Stock detail** (`StockDetailScreen.tsx`): an "Entry check" strip
    near the header — two regime-style chips with full wording and
    magnitudes.
-3. **Plan surfaces** (`TradeComparisonTable.tsx`, `OptionsPanel.tsx`):
-   a `"downtrend"` free-text chip appended beside the existing
-   "assignment risk" chips when the symbol's `trend.state === "fail"`
-   — the CSP veto moment.
-4. **Portfolio** (`PortfolioScreen.tsx`): trend dot beside position
+3. **Portfolio** (`PortfolioScreen.tsx`): trend dot beside position
    symbols via a symbol → signal lookup from the ranked rows.
+
+A fourth surface — a `"downtrend"` chip in the options trade tables
+(`TradeComparisonTable.tsx`, `OptionsPanel.tsx`, the CSP veto moment) —
+was removed 2026-12-18 with the options layer (see the retirement
+banner in `options.md`).
 
 ## Tests
 
@@ -168,7 +169,8 @@ visually-hidden text and a `title` tooltip with magnitudes, e.g.
 - `StockSignals.test.tsx` — both dots × three states, hidden text,
   tooltips, null fair value.
 - Surface render tests — RankedTable column, StockDetail strip,
-  downtrend chip in trade tables, Portfolio dot.
+  Portfolio dot (the trade-table downtrend-chip tests left with the
+  options layer, 2026-12-18).
 - `e2e/entry-signals.spec.ts` — dots on Results, entry-check strip on
   a detail page, driven by the committed snapshot.
 

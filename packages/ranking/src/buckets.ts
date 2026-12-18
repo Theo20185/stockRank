@@ -188,15 +188,6 @@ export function classifyRow(row: RankedRow): BucketKey {
   // bucket placement. The fundamentalsDirection field stays on the
   // RankedRow as informational for the UI drill-down.
 
-  // Note: options liquidity is NOT a bucket gate. Names without an
-  // active options market still show up in Ranked when they pass the
-  // valuation/quality screens — the user can buy shares directly even
-  // when CSPs / buy-writes / covered calls aren't available. The
-  // `optionsLiquid` field stays on the row so the UI can hide the
-  // options-strategy panels for those rows; bucket placement doesn't
-  // change. (Earlier this rule demoted illiquid-options names to Watch
-  // on a "quality signal" theory; user override 2026-04-25 removed it
-  // because the share-purchase strategy itself is still actionable.)
   return "ranked";
 }
 
