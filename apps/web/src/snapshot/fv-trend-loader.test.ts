@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { FvTrendArtifact } from "@stockrank/core";
 import type { RankedRow } from "@stockrank/ranking";
-import { applyFvTrend } from "./fv-trend-loader.js";
+import { applyFvTrend, loadFvTrend } from "./fv-trend-loader.js";
 
 /**
  * The 2026-09-21 gap survey misread this seam as broken because the
@@ -23,6 +23,29 @@ function artifact(symbols: FvTrendArtifact["symbols"]): FvTrendArtifact {
     symbols,
   } as FvTrendArtifact;
 }
+
+describe("loadFvTrend", () => {
+  it("requests the artifact with a cache-busting query param", async () => {
+    // GitHub Pages serves with max-age=600; a per-load param defeats
+    // the browser + CDN cache so a reload always shows the last deploy.
+    const body = artifact({} as FvTrendArtifact["symbols"]);
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(body),
+    }) as unknown as typeof fetch;
+    expect(await loadFvTrend(fetchImpl)).toEqual(body);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/data\/fv-trend\.json\?v=\d+$/),
+    );
+  });
+
+  it("returns null when the fetch throws", async () => {
+    const failing = vi
+      .fn()
+      .mockRejectedValue(new Error("offline")) as unknown as typeof fetch;
+    expect(await loadFvTrend(failing)).toBeNull();
+  });
+});
 
 describe("applyFvTrend", () => {
   it("overrides the rank()-time stub with the artifact's trend", () => {

@@ -1,5 +1,6 @@
 import type { MarketRegimeArtifact } from "@stockrank/core";
 import { MARKET_REGIME_SCHEMA_VERSION } from "@stockrank/core";
+import { cacheBust } from "./cache-bust.js";
 
 /**
  * Loads the market-regime sidecar written by the ingest side
@@ -15,7 +16,7 @@ export async function loadMarketRegime(
   fetchImpl: typeof fetch = fetch,
 ): Promise<MarketRegimeArtifact | null> {
   try {
-    const response = await fetchImpl(REGIME_URL);
+    const response = await fetchImpl(cacheBust(REGIME_URL));
     if (!response.ok) return null;
     const body = (await response.json()) as MarketRegimeArtifact;
     if (body.schemaVersion !== MARKET_REGIME_SCHEMA_VERSION) return null;

@@ -30,7 +30,8 @@ function artifact(overrides: Record<string, unknown>) {
 }
 
 async function stubRegime(page: Page, body: unknown): Promise<void> {
-  await page.route("**/data/market-regime.json", (route) =>
+  // Trailing * tolerates the loader's cache-busting ?v= param.
+  await page.route("**/data/market-regime.json*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",

@@ -1,11 +1,12 @@
 import type { FvTrendArtifact } from "@stockrank/core";
 import type { RankedRow } from "@stockrank/ranking";
+import { cacheBust } from "./cache-bust.js";
 
 /**
  * Loads the per-snapshot FV-trend artifact produced by
  * `npm run fv-trend`. The web layer reads this to mark each ranked
- * row's fvTrend so the bucket classifier can demote declining names
- * to Watch.
+ * row's fvTrend (informational only since the H10 removal — see
+ * applyFvTrend below).
  *
  * Returns null on any failure (missing file, malformed JSON, network
  * error). Treat null as "trend signal not available yet" — every
@@ -19,7 +20,7 @@ export async function loadFvTrend(
   fetchImpl: typeof fetch = fetch,
 ): Promise<FvTrendArtifact | null> {
   try {
-    const response = await fetchImpl(URL);
+    const response = await fetchImpl(cacheBust(URL));
     if (!response.ok) return null;
     return (await response.json()) as FvTrendArtifact;
   } catch {

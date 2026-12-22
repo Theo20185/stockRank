@@ -1,11 +1,12 @@
 import type { Snapshot } from "@stockrank/core";
+import { cacheBust } from "./cache-bust.js";
 
 const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/snapshot-latest.json`;
 
 export async function loadSnapshot(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Snapshot> {
-  const response = await fetchImpl(SNAPSHOT_URL);
+  const response = await fetchImpl(cacheBust(SNAPSHOT_URL));
   if (!response.ok) {
     throw new Error(
       `Failed to load snapshot: HTTP ${response.status} from ${SNAPSHOT_URL}`,

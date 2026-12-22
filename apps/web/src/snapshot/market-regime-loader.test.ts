@@ -24,6 +24,16 @@ describe("loadMarketRegime", () => {
     expect(await loadMarketRegime(fetchReturning(ARTIFACT))).toEqual(ARTIFACT);
   });
 
+  it("requests the artifact with a cache-busting query param", async () => {
+    // GitHub Pages serves with max-age=600; a per-load param defeats
+    // the browser + CDN cache so a reload always shows the last deploy.
+    const fetchImpl = fetchReturning(ARTIFACT);
+    await loadMarketRegime(fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/data\/market-regime\.json\?v=\d+$/),
+    );
+  });
+
   it("returns null on a non-OK response", async () => {
     expect(await loadMarketRegime(fetchReturning(ARTIFACT, false))).toBeNull();
   });
