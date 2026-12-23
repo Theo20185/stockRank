@@ -18,9 +18,10 @@ const URL = `${import.meta.env.BASE_URL}data/fv-trend.json`;
 
 export async function loadFvTrend(
   fetchImpl: typeof fetch = fetch,
+  version?: string,
 ): Promise<FvTrendArtifact | null> {
   try {
-    const response = await fetchImpl(cacheBust(URL));
+    const response = await fetchImpl(cacheBust(URL, version));
     if (!response.ok) return null;
     return (await response.json()) as FvTrendArtifact;
   } catch {

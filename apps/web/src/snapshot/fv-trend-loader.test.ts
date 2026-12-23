@@ -39,6 +39,17 @@ describe("loadFvTrend", () => {
     );
   });
 
+  it("keys the URL on the provided deploy version (cacheable)", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(artifact({} as FvTrendArtifact["symbols"])),
+    }) as unknown as typeof fetch;
+    await loadFvTrend(fetchImpl, "777");
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/data\/fv-trend\.json\?v=777$/),
+    );
+  });
+
   it("returns null when the fetch throws", async () => {
     const failing = vi
       .fn()

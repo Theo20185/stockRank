@@ -5,8 +5,9 @@ const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/snapshot-latest.json`;
 
 export async function loadSnapshot(
   fetchImpl: typeof fetch = fetch,
+  version?: string,
 ): Promise<Snapshot> {
-  const response = await fetchImpl(cacheBust(SNAPSHOT_URL));
+  const response = await fetchImpl(cacheBust(SNAPSHOT_URL, version));
   if (!response.ok) {
     throw new Error(
       `Failed to load snapshot: HTTP ${response.status} from ${SNAPSHOT_URL}`,

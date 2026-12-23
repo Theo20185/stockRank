@@ -63,6 +63,29 @@ follows the existing sidecar pattern (`fv-trend.json`):
   previous committed artifact in place rather than killing the
   refresh. Staleness is visible on the page via `retrievedAt`.
 
+### Freshness & caching — `public/data/manifest.json`
+
+GitHub Pages serves every file with `Cache-Control: max-age=600`, so
+after a refresh+deploy a plain reload could keep showing the previous
+deploy's artifacts for up to ~10 minutes (bitten 2026-12-22). The
+loaders defeat this with a two-tier cache-bust
+(`apps/web/src/snapshot/cache-bust.ts`):
+
+- `scripts/write-manifest.ts` — a refresh stage that runs AFTER every
+  artifact writer (ingest, fv-trend, market-regime) — stamps
+  `public/data/manifest.json`:
+  `{ "schemaVersion": 1, "version": "<ms epoch>", "generatedAt": ISO }`.
+- The app fetches the manifest with a per-load `?v=<Date.now()>`
+  buster — always fresh, a few hundred bytes
+  (`apps/web/src/snapshot/manifest-loader.ts`).
+- snapshot-latest / fv-trend / market-regime are fetched with
+  `?v=<manifest.version>` — the URL changes only when a new deploy
+  lands, so between refreshes the browser cache serves the ~2 MB
+  (gzipped) of artifacts with zero transfer.
+- Manifest missing or unreadable → loaders fall back to per-load
+  busting (always fresh, never cached) — the dev-server path and any
+  deploy that predates the manifest.
+
 ### Artifact — `public/data/market-regime.json`
 
 ```jsonc

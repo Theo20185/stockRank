@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App.js";
@@ -40,6 +40,53 @@ describe("<App /> — results screen (default route)", () => {
     const chips = screen.getByRole("group", { name: /active filters/i });
     expect(within(chips).getByText(/industry/i)).toBeInTheDocument();
     expect(within(chips).getByText(/weights/i)).toBeInTheDocument();
+  });
+});
+
+describe("<App /> — artifact fetching", () => {
+  it("keys every artifact fetch on the manifest's deploy version", async () => {
+    // The manifest is fetched per-load (?v=<clock>); the three big
+    // artifacts are keyed on its version so browsers cache them
+    // between deploys. Spec: market-regime.md "Freshness & caching".
+    const jsonResponse = (body: unknown) => ({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(body),
+    });
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes("data/manifest.json")) {
+        return jsonResponse({
+          schemaVersion: 1,
+          version: "777",
+          generatedAt: "2026-12-23T00:00:00.000Z",
+        });
+      }
+      if (u.includes("data/snapshot-latest.json")) {
+        return jsonResponse(makeTestSnapshot());
+      }
+      // fv-trend / market-regime: a null body — both loaders treat it
+      // as artifact-absent, which this test doesn't care about.
+      return jsonResponse(null);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(<App />);
+      expect(
+        await screen.findByRole("table", { name: /ranked stocks/i }),
+      ).toBeInTheDocument();
+      const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+      expect(urls.find((u) => u.includes("manifest.json"))).toMatch(/\?v=\d+$/);
+      expect(urls.find((u) => u.includes("snapshot-latest.json"))).toMatch(
+        /\?v=777$/,
+      );
+      expect(urls.find((u) => u.includes("fv-trend.json"))).toMatch(/\?v=777$/);
+      expect(urls.find((u) => u.includes("market-regime.json"))).toMatch(
+        /\?v=777$/,
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

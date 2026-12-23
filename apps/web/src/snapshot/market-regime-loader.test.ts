@@ -34,6 +34,14 @@ describe("loadMarketRegime", () => {
     );
   });
 
+  it("keys the URL on the provided deploy version (cacheable)", async () => {
+    const fetchImpl = fetchReturning(ARTIFACT);
+    await loadMarketRegime(fetchImpl, "777");
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/data\/market-regime\.json\?v=777$/),
+    );
+  });
+
   it("returns null on a non-OK response", async () => {
     expect(await loadMarketRegime(fetchReturning(ARTIFACT, false))).toBeNull();
   });

@@ -19,6 +19,7 @@ import { loadSnapshot } from "./snapshot/loader.js";
 import { applyFvTrend, loadFvTrend } from "./snapshot/fv-trend-loader.js";
 import { loadPortfolio, savePortfolio } from "./snapshot/portfolio-loader.js";
 import { loadMarketRegime } from "./snapshot/market-regime-loader.js";
+import { loadArtifactVersion } from "./snapshot/manifest-loader.js";
 import { useHashRoute } from "./router/useHashRoute.js";
 import { ResultsScreen } from "./screens/ResultsScreen.js";
 import { FiltersScreen } from "./screens/FiltersScreen.js";
@@ -63,10 +64,34 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
   const [industry, setIndustry] = useState<string | null>(null);
   const { route, navigate } = useHashRoute();
 
+  // Deploy version for artifact cache keys (manifest-loader.ts):
+  // undefined = manifest not resolved yet (artifact fetches hold),
+  // null = no manifest → per-load cache busting, string = version key.
+  const [artifactVersion, setArtifactVersion] = useState<
+    string | null | undefined
+  >(undefined);
+
+  const willFetchArtifacts =
+    !initialSnapshot ||
+    initialFvTrend === undefined ||
+    initialMarketRegime === undefined;
+
+  useEffect(() => {
+    if (!willFetchArtifacts) return;
+    let cancelled = false;
+    loadArtifactVersion().then((v) => {
+      if (!cancelled) setArtifactVersion(v);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [willFetchArtifacts]);
+
   useEffect(() => {
     if (initialSnapshot) return;
+    if (artifactVersion === undefined) return;
     let cancelled = false;
-    loadSnapshot()
+    loadSnapshot(fetch, artifactVersion ?? undefined)
       .then((s) => {
         if (!cancelled) setSnapshot(s);
       })
@@ -78,18 +103,19 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
     return () => {
       cancelled = true;
     };
-  }, [initialSnapshot]);
+  }, [initialSnapshot, artifactVersion]);
 
   useEffect(() => {
     if (initialFvTrend !== undefined) return;
+    if (artifactVersion === undefined) return;
     let cancelled = false;
-    loadFvTrend().then((t) => {
+    loadFvTrend(fetch, artifactVersion ?? undefined).then((t) => {
       if (!cancelled) setFvTrend(t);
     });
     return () => {
       cancelled = true;
     };
-  }, [initialFvTrend]);
+  }, [initialFvTrend, artifactVersion]);
 
   useEffect(() => {
     if (initialPortfolio !== undefined) return;
@@ -98,14 +124,15 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
 
   useEffect(() => {
     if (initialMarketRegime !== undefined) return;
+    if (artifactVersion === undefined) return;
     let cancelled = false;
-    loadMarketRegime().then((a) => {
+    loadMarketRegime(fetch, artifactVersion ?? undefined).then((a) => {
       if (!cancelled) setMarketRegime(a);
     });
     return () => {
       cancelled = true;
     };
-  }, [initialMarketRegime]);
+  }, [initialMarketRegime, artifactVersion]);
 
   const ranked = useMemo(() => {
     if (!snapshot) return null;

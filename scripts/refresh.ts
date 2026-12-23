@@ -185,6 +185,12 @@ async function main(): Promise<void> {
     );
   }
 
+  // Stamp the artifact manifest LAST among the data writers so its
+  // version postdates everything above — the web app keys its artifact
+  // caching on it (docs/specs/market-regime.md, "Freshness & caching").
+  console.log("\n=== refresh: artifact manifest ===");
+  await runStreaming("npx", ["tsx", "scripts/write-manifest.ts"]);
+
   if (!args.skipTests) {
     console.log("\n=== refresh: tests ===");
     await runStreaming("npx", ["vitest", "run"]);

@@ -26,6 +26,14 @@ describe("loadSnapshot", () => {
     );
   });
 
+  it("keys the URL on the provided deploy version (cacheable)", async () => {
+    const fetchImpl = fetchReturning(SNAPSHOT);
+    await loadSnapshot(fetchImpl, "777");
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.stringMatching(/\/data\/snapshot-latest\.json\?v=777$/),
+    );
+  });
+
   it("throws on a non-OK response", async () => {
     await expect(loadSnapshot(fetchReturning(SNAPSHOT, false))).rejects.toThrow(
       /HTTP 404/,

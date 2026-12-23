@@ -14,9 +14,10 @@ const REGIME_URL = `${import.meta.env.BASE_URL}data/market-regime.json`;
 
 export async function loadMarketRegime(
   fetchImpl: typeof fetch = fetch,
+  version?: string,
 ): Promise<MarketRegimeArtifact | null> {
   try {
-    const response = await fetchImpl(cacheBust(REGIME_URL));
+    const response = await fetchImpl(cacheBust(REGIME_URL, version));
     if (!response.ok) return null;
     const body = (await response.json()) as MarketRegimeArtifact;
     if (body.schemaVersion !== MARKET_REGIME_SCHEMA_VERSION) return null;

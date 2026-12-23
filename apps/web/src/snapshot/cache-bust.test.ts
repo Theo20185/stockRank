@@ -16,4 +16,9 @@ describe("cacheBust", () => {
     const v = Number(cacheBust("/x").split("v=")[1]);
     expect(Math.abs(v - Date.now())).toBeLessThan(5000);
   });
+
+  it("keys on the given deploy version instead of the clock when provided", () => {
+    // Stable between deploys → the browser cache can serve the artifact.
+    expect(cacheBust("/data/foo.json", "777")).toBe("/data/foo.json?v=777");
+  });
 });
