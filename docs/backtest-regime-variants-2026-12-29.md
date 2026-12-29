@@ -147,4 +147,11 @@ decision, not made by this backtest. The shipped plain cross remains a
 valid, simpler rule; its cost vs S05 is ~2.7 extra flips/yr and deeper
 drawdowns in this sample.
 
+**Epilogue (same day): ADOPTED.** The user shipped S05 as the live
+rule (spec v2 in `docs/specs/market-regime.md`): `computeMarketRegime`
+replays the band state machine seeded Risk Off, and the Market page
+shows the exact next-close flip levels (`entryClose` / `exitClose`).
+On the 2026-12-28 artifact: risk-on, exit below 7,361.72, re-entry
+above 7,436.08.
+
 *Mechanics research, not investment advice.*

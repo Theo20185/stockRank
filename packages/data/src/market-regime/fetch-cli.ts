@@ -41,7 +41,8 @@ async function main(): Promise<void> {
     signal.state === "insufficient-data"
       ? `insufficient data (${signal.completedCloses}/${signal.required} closes)`
       : `${signal.state} — last close ${signal.lastClose.toFixed(2)} (${signal.lastCloseDate}) ` +
-        `vs 200d avg ${signal.movingAverage.toFixed(2)} (${signal.distancePct.toFixed(2)}%)`;
+        `vs 200d avg ${signal.movingAverage.toFixed(2)} (${signal.distancePct.toFixed(2)}%), ` +
+        `next-close band: enter >${signal.entryClose.toFixed(2)} / exit <${signal.exitClose.toFixed(2)}`;
   console.log(
     `market-regime: ${artifact.symbol} ${artifact.closes.length} closes, ${summary}`,
   );

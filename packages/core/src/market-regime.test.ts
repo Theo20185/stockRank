@@ -22,9 +22,10 @@ function series(n: number, value: (i: number) => number): MarketRegimeClose[] {
   return out;
 }
 
-describe("computeMarketRegime — state", () => {
-  it("is risk-on when the last close is strictly above the 200-day average", () => {
-    // 199 closes at 100, then a last close at 120: average < 120.
+describe("computeMarketRegime — band state machine", () => {
+  it("flips risk-on when a close breaks strictly above average × 1.005", () => {
+    // 199 closes at 100, then a last close at 120: avg 100.1, entry
+    // threshold 100.6005 — well cleared.
     const closes = series(200, (i) => (i === 199 ? 120 : 100));
     const signal = computeMarketRegime(closes);
     if (signal.state === "insufficient-data") throw new Error("unexpected");
@@ -35,16 +36,38 @@ describe("computeMarketRegime — state", () => {
     expect(signal.distancePct).toBeGreaterThan(0);
   });
 
-  it("is risk-off when the last close is below the average", () => {
-    const closes = series(200, (i) => (i === 199 ? 80 : 100));
+  it("stays risk-off when the close is above the average but inside the band", () => {
+    // Last close 100.3 > avg 100.0015, but below the 100.5017 entry
+    // threshold — the plain cross would say risk-on, the band holds off.
+    const closes = series(200, (i) => (i === 199 ? 100.3 : 100));
     const signal = computeMarketRegime(closes);
     expect(signal.state).toBe("risk-off");
-    if (signal.state === "insufficient-data") throw new Error("unexpected");
-    expect(signal.distancePct).toBeLessThan(0);
   });
 
-  it("is risk-off when the last close exactly equals the average (tie is out)", () => {
-    // All 200 closes at 100 → average exactly 100 = last close.
+  it("holds risk-on through a dip into the band after an entry", () => {
+    // Enter at 120, then close at 100: inside the ±0.5% band around
+    // the ~100.1 average → the state machine keeps risk-on (the plain
+    // cross would have flipped off — the Dec 2026 whipsaw case).
+    const closes = series(201, (i) => (i === 199 ? 120 : 100));
+    const signal = computeMarketRegime(closes);
+    if (signal.state === "insufficient-data") throw new Error("unexpected");
+    expect(signal.state).toBe("risk-on");
+    expect(signal.lastClose).toBe(100);
+  });
+
+  it("flips risk-off only when a close breaks strictly below average × 0.995", () => {
+    // After the 120 entry, 99.7 stays in band; 99.0 breaks the floor.
+    const holding = series(201, (i) => (i === 199 ? 120 : i === 200 ? 99.7 : 100));
+    expect(computeMarketRegime(holding).state).toBe("risk-on");
+    const exited = series(202, (i) =>
+      i === 199 ? 120 : i === 200 ? 99.7 : i === 201 ? 99.0 : 100,
+    );
+    expect(computeMarketRegime(exited).state).toBe("risk-off");
+  });
+
+  it("keeps the risk-off seed when every close sits inside the band (ties hold)", () => {
+    // All 200 closes at 100 → every evaluated bar is exactly at the
+    // average: never breaks either band edge → seeded risk-off holds.
     const closes = series(200, () => 100);
     const signal = computeMarketRegime(closes);
     expect(signal.state).toBe("risk-off");
@@ -60,7 +83,40 @@ describe("computeMarketRegime — state", () => {
     const signal = computeMarketRegime(closes);
     if (signal.state === "insufficient-data") throw new Error("unexpected");
     expect(signal.movingAverage).toBeCloseTo(100, 10);
-    expect(signal.state).toBe("risk-off"); // 100 === 100 → tie → off
+    expect(signal.state).toBe("risk-off"); // in-band forever → seed holds
+  });
+});
+
+describe("computeMarketRegime — next-close flip levels", () => {
+  it("solves entryClose and exitClose with the incoming close inside the window", () => {
+    const closes = series(200, () => 100);
+    const signal = computeMarketRegime(closes);
+    if (signal.state === "insufficient-data") throw new Error("unexpected");
+    // S = sum of the latest 199 closes = 19900.
+    expect(signal.entryClose).toBeCloseTo((1.005 * 19900) / (200 - 1.005), 10);
+    expect(signal.exitClose).toBeCloseTo((0.995 * 19900) / (200 - 0.995), 10);
+  });
+
+  it("a next close a cent past entryClose enters; a cent short holds off", () => {
+    const flat = series(200, () => 100);
+    const base = computeMarketRegime(flat);
+    if (base.state === "insufficient-data") throw new Error("unexpected");
+    const withNext = (close: number) =>
+      computeMarketRegime([...flat, { date: "2026-12-12", close }]);
+    expect(withNext(base.entryClose + 0.01).state).toBe("risk-on");
+    expect(withNext(base.entryClose - 0.01).state).toBe("risk-off");
+  });
+
+  it("a next close a cent past exitClose exits; a cent short holds on", () => {
+    // In risk-on via the 120 entry, then probe the exit boundary.
+    const inOn = series(201, (i) => (i === 199 ? 120 : 100));
+    const base = computeMarketRegime(inOn);
+    if (base.state === "insufficient-data") throw new Error("unexpected");
+    expect(base.state).toBe("risk-on");
+    const withNext = (close: number) =>
+      computeMarketRegime([...inOn, { date: "2026-12-13", close }]);
+    expect(withNext(base.exitClose - 0.01).state).toBe("risk-off");
+    expect(withNext(base.exitClose + 0.01).state).toBe("risk-on");
   });
 });
 

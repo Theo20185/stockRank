@@ -1,18 +1,31 @@
 # Market Regime — 200-day moving-average trend signal
 
-Status: **v1 implemented 2026-12-14**
+Status: **v1 implemented 2026-12-14 · v2 (±0.5% hysteresis band)
+2026-12-29**, adopting the sole robust passer of the pre-registered
+variant backtest (`docs/backtest-regime-variants-2026-12-29.md`): vs
+the plain cross it cut flips ~40% and improved max drawdown in every
+window × execution-lag cell, at no measurable return cost.
 
 A display-only risk-on / risk-off indicator for the S&P 500, shown on
 its own page in the web app. It does not place trades, send alerts, or
-feed the ranking / fair-value / options logic.
+feed the ranking / fair-value logic.
 
-## Rule
+## Rule (v2 — symmetric ±0.5% band with hysteresis)
 
-- **Risk On** when the most recent **completed** daily close of
-  `^GSPC` is **strictly greater** than the simple mean of its last
-  **200** completed daily closes (a window ending with that close).
-- **Risk Off** otherwise — including when close and average are
-  exactly equal.
+- The signal is a **state machine** over the **completed** daily
+  closes of `^GSPC`, evaluated against the simple mean of the last
+  **200** completed closes (a window ending with each evaluated
+  close):
+  - flips **Risk On** when a close is **strictly above** average ×
+    **1.005**;
+  - flips **Risk Off** when a close is **strictly below** average ×
+    **0.995**;
+  - **holds its previous state** while the close sits inside the band
+    (ties at either edge hold).
+- The replay starts at the first close with a full 200-bar window and
+  is **seeded Risk Off** (conservative). The artifact carries 300
+  completed closes, so ~100 evaluated bars precede today's state; a
+  real series settles the seed at its first band crossing.
 - Interpretation shown to the user: Risk On → hold SPXL (3× daily
   S&P 500); Risk Off → hold BIL or another near-risk-free position
   (T-bills, money market). A state change is acted on the next
@@ -29,7 +42,8 @@ feed the ranking / fair-value / options logic.
 (core is the package shared by both the ingest CLI and the browser,
 precedent: `portfolio.ts`). Constants live beside it:
 `MARKET_REGIME_INDEX_SYMBOL = "^GSPC"`, `MARKET_REGIME_LOOKBACK =
-200`, `MARKET_REGIME_RISK_ON_INSTRUMENT = "SPXL"`,
+200`, `MARKET_REGIME_BAND = 0.005`,
+`MARKET_REGIME_RISK_ON_INSTRUMENT = "SPXL"`,
 `MARKET_REGIME_RISK_OFF_INSTRUMENT = "BIL"`.
 
 - Input: `Array<{ date: "YYYY-MM-DD", close: number, complete?:
@@ -40,8 +54,16 @@ precedent: `portfolio.ts`). Constants live beside it:
   non-finite / non-positive closes are excluded before anything else.
 - Output: `{ state: "insufficient-data", completedCloses, required }`
   or `{ state: "risk-on" | "risk-off", lastClose, lastCloseDate,
-  movingAverage, distancePct }` where `distancePct` is the signed
-  percentage of `lastClose` vs the average. `pctDistance(value,
+  movingAverage, distancePct, entryClose, exitClose }` where
+  `distancePct` is the signed percentage of `lastClose` vs the
+  average, and `entryClose` / `exitClose` are the **exact flip levels
+  for the next completed close** — they solve the band condition with
+  the incoming close itself inside the moving window: with
+  `S = sum of the latest LOOKBACK−1 completed closes`,
+  `b = MARKET_REGIME_BAND`, and `L = MARKET_REGIME_LOOKBACK`:
+  `entryClose = (1+b)·S / (L − (1+b))` (a next close strictly above
+  flips/keeps Risk On) and `exitClose = (1−b)·S / (L − (1−b))` (a next
+  close strictly below flips/keeps Risk Off). `pctDistance(value,
   base)` is exported for the informational current-price figure.
 
 ## Data path: ingest-generated sidecar (not live fetch)
@@ -138,13 +160,16 @@ screen did too until the options layer was removed 2026-12-18).
 "data not available" message, mirroring the fv-trend loader).
 
 Shows: current price + retrieved time; last close + date; 200-day
-average; a **Risk On / Risk Off chip** (green `--positive` / red
+average; **Enter above** and **Exit below** levels (`entryClose` /
+`exitClose` — the exact next-completed-close flip prices, labeled as
+such); a **Risk On / Risk Off chip** (green `--positive` / red
 `--negative`, text label always present — state never conveyed by
 color alone); last-close distance from the average (signed %); the
 same figure for the current price labeled informational; the
-SPXL/BIL explanation with the one-sentence rule; and a
-not-investment-advice note. Insufficient data → plain sentence with
-the counts.
+SPXL/BIL explanation with the band rule in one sentence (±0.5%
+around the average, state holds inside the band, acted next trading
+day); and a not-investment-advice note. Insufficient data → plain
+sentence with the counts.
 
 Staleness: with this data path the "current" price is as of the last
 refresh (typically the premarket-guarded daily run), which the page
@@ -152,10 +177,13 @@ makes visible by printing `retrievedAt` / `currentPriceTime`.
 
 ## Tests
 
-- `packages/core/src/market-regime.test.ts` — above / below /
-  exactly-equal (Risk Off) / 199 closes (insufficient) / unsorted +
-  duplicate dates / gapped series / partial trailing bar excluded /
-  distance signs.
+- `packages/core/src/market-regime.test.ts` — band entry (above
+  ×1.005 only) / band exit (below ×0.995 only) / in-band holds the
+  prior state from either side / all-in-band series keeps the
+  Risk-Off seed (ties hold) / entryClose+exitClose exactness
+  (appending a close one cent past the level flips, one cent short
+  holds) / 199 closes (insufficient) / unsorted + duplicate dates /
+  gapped series / partial trailing bar excluded / distance signs.
 - `packages/data/src/market-regime/mapper.test.ts` — in-session bar
   marked partial, post-close and weekend bars complete (including
   premarket/weekend fetches where `currentTradingPeriod` already
@@ -174,7 +202,9 @@ makes visible by printing `retrievedAt` / `currentPriceTime`.
   stubs the sidecar; the rest of the e2e suite still runs on
   committed data).
 
-## Out of scope (v1)
+## Out of scope
 
-Trade execution, alerts, history chart, buffer bands / weekly-check
-variants, any coupling to ranking, fair-value, or options code.
+Trade execution, alerts, history chart, further rule variants beyond
+the v2 band (weekly/month-end checks, slope filters — tested and
+rejected in `docs/backtest-regime-variants-2026-12-29.md`), any
+coupling to ranking, fair-value, or options code.

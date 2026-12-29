@@ -53,6 +53,15 @@ describe("<MarketRegimeScreen /> — risk-on", () => {
     const avg = screen.getByRole("group", { name: /200-day average/i });
     expect(within(avg).getByText("$100.10")).toBeInTheDocument();
 
+    // 4+5. The band's exact flip levels for the next completed close:
+    // tail sum = 198×100 + 120 = 19920 → entry 1.005·19920/198.995,
+    // exit 0.995·19920/199.005.
+    const entry = screen.getByRole("group", { name: /enter above/i });
+    expect(within(entry).getByText("$100.60")).toBeInTheDocument();
+    const exit = screen.getByRole("group", { name: /exit below/i });
+    expect(within(exit).getByText("$99.60")).toBeInTheDocument();
+    expect(screen.getAllByText(/next completed close/i).length).toBeGreaterThan(0);
+
     // Signed distance for the last close, and the informational figure
     // for the current price.
     expect(screen.getByText("+19.88%")).toBeInTheDocument(); // 120 vs 100.1
@@ -65,6 +74,9 @@ describe("<MarketRegimeScreen /> — risk-on", () => {
     ).toBeInTheDocument();
     // The other state's meaning stays visible as a muted legend line.
     expect(screen.getByText(/when risk off: BIL/i)).toBeInTheDocument();
+    // The rule note describes the ±0.5% hysteresis band.
+    expect(screen.getByText(/0\.5% above/i)).toBeInTheDocument();
+    expect(screen.getByText(/state holds/i)).toBeInTheDocument();
     expect(screen.getByText(/next trading day/i)).toBeInTheDocument();
     expect(screen.getByText(/not investment advice/i)).toBeInTheDocument();
   });
@@ -90,6 +102,9 @@ describe("<MarketRegimeScreen /> — risk-off", () => {
     expect(screen.getByText(/when risk on: SPXL/i)).toBeInTheDocument();
     // Distance renders with a minus sign.
     expect(screen.getByText("-19.92%")).toBeInTheDocument(); // 80 vs 99.9
+    // Flip levels render in the off state too (tail sum 19880).
+    const entry = screen.getByRole("group", { name: /enter above/i });
+    expect(within(entry).getByText("$100.40")).toBeInTheDocument();
   });
 });
 

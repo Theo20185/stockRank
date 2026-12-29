@@ -128,10 +128,11 @@ export function MarketRegimeScreen({
               : "When Risk On: SPXL (3× daily S&P 500)."}
           </p>
           <p className="regime__rule-note">
-            The signal is set by the last daily close of{" "}
-            {MARKET_REGIME_INDEX_SYMBOL} relative to its{" "}
-            {MARKET_REGIME_LOOKBACK}-day average; a change is acted on the
-            next trading day.
+            The signal flips Risk On after a daily close of{" "}
+            {MARKET_REGIME_INDEX_SYMBOL} more than 0.5% above its{" "}
+            {MARKET_REGIME_LOOKBACK}-day average, and Risk Off after a close
+            more than 0.5% below it; between those levels the state holds. A
+            change is acted on the next trading day.
           </p>
         </div>
 
@@ -167,6 +168,24 @@ export function MarketRegimeScreen({
             </span>
             <span className="regime__stat-sub">
               simple mean of the last {MARKET_REGIME_LOOKBACK} completed closes
+            </span>
+          </div>
+          <div className="regime__stat" role="group" aria-label="Enter above">
+            <span className="regime__stat-label">Enter above</span>
+            <span className="regime__stat-value">
+              {formatPrice(signal.entryClose)}
+            </span>
+            <span className="regime__stat-sub">
+              a next completed close above this flips to Risk On
+            </span>
+          </div>
+          <div className="regime__stat" role="group" aria-label="Exit below">
+            <span className="regime__stat-label">Exit below</span>
+            <span className="regime__stat-value">
+              {formatPrice(signal.exitClose)}
+            </span>
+            <span className="regime__stat-sub">
+              a next completed close below this flips to Risk Off
             </span>
           </div>
         </div>

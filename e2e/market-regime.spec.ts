@@ -62,9 +62,17 @@ test.describe("Market Regime screen — e2e", () => {
     const avg = page.getByRole("group", { name: /200-day average/i });
     await expect(avg.getByText("$100.10")).toBeVisible();
 
-    // Signed distance + explanation + rule + disclaimer.
+    // The band's next-close flip levels (tail sum 198×100 + 120 = 19920:
+    // enter 1.005·19920/198.995, exit 0.995·19920/199.005).
+    const entry = page.getByRole("group", { name: /enter above/i });
+    await expect(entry.getByText("$100.60")).toBeVisible();
+    const exit = page.getByRole("group", { name: /exit below/i });
+    await expect(exit.getByText("$99.60")).toBeVisible();
+
+    // Signed distance + explanation + band rule + disclaimer.
     await expect(page.getByText("+19.88%")).toBeVisible();
     await expect(page.getByText(/hold SPXL \(3× daily S&P 500\)/i)).toBeVisible();
+    await expect(page.getByText(/0\.5% above/i)).toBeVisible();
     await expect(page.getByText(/next trading day/i)).toBeVisible();
     await expect(page.getByText(/not investment advice/i)).toBeVisible();
   });
