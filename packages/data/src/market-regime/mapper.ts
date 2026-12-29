@@ -8,10 +8,16 @@
  * 200-day average. Detection uses only chart metadata (no timezone
  * library): exchange-local calendar days come from meta.gmtoffset, and
  * the last bar is partial iff it falls on regularMarketTime's day and
- * regularMarketTime is earlier than the session end
- * (currentTradingPeriod.regular.end). Missing session-end metadata
- * degrades conservatively: a bar on the same day as the last trade is
- * marked partial, so the signal rests on the prior completed close.
+ * the session cannot be proven closed. Closure is proven two ways:
+ * currentTradingPeriod.regular.end falls on the bar's own exchange day
+ * and regularMarketTime has reached it, or regular.end falls on a LATER
+ * day — Yahoo rolls currentTradingPeriod forward to the next session
+ * once a day ends, so premarket/weekend fetches advertise a session the
+ * bar does not belong to (2026-12-29 incident: the first premarket
+ * refresh compared Monday's last trade against Tuesday's session end
+ * and wrongly demoted Monday's close). Missing or stale session-end
+ * metadata degrades conservatively: the bar is marked partial, so the
+ * signal rests on the prior completed close.
  */
 
 import type { MarketRegimeArtifact, MarketRegimeClose } from "@stockrank/core";
@@ -75,9 +81,18 @@ export function mapChartToMarketRegimeArtifact(
     const sameDay = exchangeDate(marketTime, gmtoffset) === last.date;
     if (sameDay) {
       const regularEnd = chart.meta.currentTradingPeriod?.regular?.end;
-      const sessionClosed =
-        regularEnd instanceof Date &&
-        marketTime.getTime() >= regularEnd.getTime();
+      let sessionClosed = false;
+      if (regularEnd instanceof Date) {
+        const endDay = exchangeDate(regularEnd, gmtoffset);
+        if (endDay > last.date) {
+          // The advertised trading period already belongs to a later
+          // session (premarket/weekend fetch): the bar's session is over.
+          sessionClosed = true;
+        } else if (endDay === last.date) {
+          sessionClosed = marketTime.getTime() >= regularEnd.getTime();
+        }
+        // endDay < last.date: metadata predates the bar — unprovable.
+      }
       if (!sessionClosed) last.complete = false;
     }
   }

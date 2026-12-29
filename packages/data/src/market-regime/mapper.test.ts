@@ -166,11 +166,66 @@ describe("mapChartToMarketRegimeArtifact — partial current-day bar", () => {
     expect(result.closes[0]).toEqual({ date: "2026-12-11", close: 5950 });
   });
 
+  it("keeps the prior-day bar complete when fetched premarket the next morning", () => {
+    // 07:41 ET Tue fetch: Monday's bar trails, regularMarketTime is
+    // Monday's final print (16:36 ET), but Yahoo has rolled
+    // currentTradingPeriod to TUESDAY's session. Monday's session is
+    // provably over. (2026-12-29 incident: the first premarket refresh
+    // marked Dec 28 partial and the page fell back to Dec 24.)
+    const result = mapChartToMarketRegimeArtifact(
+      chart(
+        [
+          bar("2026-12-24T14:30:00Z", 7430.93),
+          bar("2026-12-28T14:30:00Z", 7418.97),
+        ],
+        {
+          regularMarketTime: new Date("2026-12-28T21:36:52Z"), // 16:36 ET Mon
+          currentTradingPeriod: {
+            regular: { end: new Date("2026-12-29T21:00:00Z") }, // Tuesday
+          },
+        },
+      ),
+      "^GSPC",
+      new Date("2026-12-29T12:41:11Z"),
+    );
+    expect(result.closes[1]).toEqual({ date: "2026-12-28", close: 7418.97 });
+  });
+
+  it("keeps a Friday bar complete when the weekend fetch advertises Monday's session", () => {
+    const result = mapChartToMarketRegimeArtifact(
+      chart([bar("2026-12-11T14:30:00Z", 5950)], {
+        regularMarketTime: new Date("2026-12-11T21:00:00Z"),
+        currentTradingPeriod: {
+          regular: { end: new Date("2026-12-14T21:00:00Z") }, // Monday
+        },
+      }),
+      "^GSPC",
+      new Date("2026-12-12T18:00:00Z"),
+    );
+    expect(result.closes[0]).toEqual({ date: "2026-12-11", close: 5950 });
+  });
+
   it("is conservative when regular.end is missing: same-day bar is partial", () => {
     const result = mapChartToMarketRegimeArtifact(
       chart([bar("2026-12-11T14:30:00Z", 5950)], {
         regularMarketTime: new Date("2026-12-11T19:00:00Z"),
         currentTradingPeriod: undefined,
+      }),
+      "^GSPC",
+      RETRIEVED,
+    );
+    expect(result.closes[0]!.complete).toBe(false);
+  });
+
+  it("is conservative when the trading period predates the bar: same-day bar stays partial", () => {
+    // Session-end metadata older than the trailing bar proves nothing
+    // about that bar's session.
+    const result = mapChartToMarketRegimeArtifact(
+      chart([bar("2026-12-11T14:30:00Z", 5950)], {
+        regularMarketTime: new Date("2026-12-11T19:00:00Z"),
+        currentTradingPeriod: {
+          regular: { end: new Date("2026-12-10T21:00:00Z") },
+        },
       }),
       "^GSPC",
       RETRIEVED,

@@ -109,15 +109,24 @@ function excludes it) using only chart metadata, no timezone library:
 - Calendar days are computed in exchange-local time via
   `meta.gmtoffset`.
 - The last bar is **partial** iff its exchange-local day equals
-  `meta.regularMarketTime`'s day AND `regularMarketTime <
-  meta.currentTradingPeriod.regular.end` (the session hasn't closed).
-- If `regular.end` is missing while the days match, the bar is
-  conservatively marked partial — the signal then rests on the prior
-  completed close, which is always safe.
-
-After the close, `regularMarketTime` (last regular-session trade) is
-≥ `regular.end`, so that day's bar counts; on weekends the Friday bar
-counts for the same reason.
+  `meta.regularMarketTime`'s day AND the session cannot be proven
+  closed. Closure is proven two ways, both from
+  `meta.currentTradingPeriod.regular.end`:
+  - `regular.end` falls on the **bar's own** exchange day and
+    `regularMarketTime ≥ regular.end` (the mid-session / just-after-
+    close case), or
+  - `regular.end` falls on a **later** exchange day than the bar —
+    Yahoo rolls `currentTradingPeriod` forward to the next session
+    once a day ends, so a premarket or weekend fetch advertises a
+    session the trailing bar does not belong to, which itself proves
+    that bar's session is over. (2026-12-29 incident: the first
+    premarket refresh compared Monday's last trade against *Tuesday's*
+    session end, demoted Monday's close to partial, and the page fell
+    back to the prior Thursday.)
+- If `regular.end` is missing — or falls on an **earlier** day than
+  the bar (stale metadata proves nothing) — while the days match, the
+  bar is conservatively marked partial; the signal then rests on the
+  prior completed close, which is always safe.
 
 ## Page — `#/regime`
 
@@ -148,9 +157,11 @@ makes visible by printing `retrievedAt` / `currentPriceTime`.
   duplicate dates / gapped series / partial trailing bar excluded /
   distance signs.
 - `packages/data/src/market-regime/mapper.test.ts` — in-session bar
-  marked partial, post-close and weekend bars complete, missing
-  `regular.end` conservative, null closes dropped, gmtoffset day
-  mapping, sort + truncation, quote fields.
+  marked partial, post-close and weekend bars complete (including
+  premarket/weekend fetches where `currentTradingPeriod` already
+  advertises the next session), missing or stale `regular.end`
+  conservative, null closes dropped, gmtoffset day mapping, sort +
+  truncation, quote fields.
 - `packages/data/src/market-regime/fetch-core.test.ts` — injected
   fake chart fn → artifact written to disk.
 - Web: `useHashRoute.test.ts` route cases;
