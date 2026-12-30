@@ -154,4 +154,51 @@ shows the exact next-close flip levels (`entryClose` / `exitClose`).
 On the 2026-12-28 artifact: risk-on, exit below 7,361.72, re-entry
 above 7,436.08.
 
+## Addendum (same day, evening) — "just hold SPXL" vs the shipped rule
+
+Question: is unconditional 3× buy-and-hold better than the regime rule
+at all? Same instrument model and data lineage; decision facts stated
+before running: CAGR/terminal, maxDD + time under water, rolling
+10-year win rate + worst decade, bear episodes. (Scratch probe
+`tmp/backtest-hold-vs-regime.ts`; results recorded here.)
+
+Total return, 1988 → 2026-12-29:
+
+| | CAGR | maxDD | underwater | terminal | worst day |
+|---|---|---|---|---|---|
+| band, lag 1 | 16.2% | 61.7% | 7.8y | 345× | −20.6% |
+| band, lag 2 | 16.8% | 55.4% | 6.5y | 421× | −20.6% |
+| 3× buy & hold | 15.1% | **98.2%** | **18.5y** | 241× | −36.0% |
+| 1× buy & hold | 11.2% | 55.3% | 6.1y | 63× | −12.0% |
+
+Rolling 10-year windows (348, 21-bar step): the band wins **57%**;
+CAGR gap median **+7–8 pp/yr**, p5 **−14 pp** (calm decades — the
+2010s type), p95 **+23–26 pp** (bear decades). Worst decade: band
+−1.7…−4.7%/yr vs B&H **−29.9%/yr** (≈ −97% over the decade).
+
+Episode drawdowns (band vs 3× B&H): dot-com 40–47% vs 92%; GFC 24–25%
+vs 96%; COVID 34–45% vs 77%; 2022 33% vs 64%; 2025 V-dip 26–29% vs
+49%. B&H's 98.2% full-sample maxDD is the 2000→2009 double (two >92%
+wipeouts inside one 2000→2018 underwater stretch).
+
+Price-only 1960 extension (texture only — it excludes dividends, which
+biases levels pro-strategy; its CAGR/terminal figures are NOT
+meaningful): every pre-1988 bear repeats the pattern (1962: 19% vs
+66%; 1973-74: 32–37% vs 91%; 1987: 44–78% vs 81%). On 1987-10-19
+(−20.5% in one session, −61.5% at 3×) the signal had already exited at
+the prior close: lag-1 execution was OUT, lag-2 was still IN and took
+the whole day. With a 3× vehicle, acting the morning after a signal
+rather than a day later is itself a material risk control.
+
+**Verdict:** on 39 years of total-return data the rule's CAGR is
+comparable-to-slightly-better than 3× B&H (read the gap as noise), but
+the risk sides are not comparable: B&H's 98% drawdown and 18.5 years
+under water are disqualifying for real money, while the rule holds
+every major bear to 24–47%. The regime rule is what makes a 3× sleeve
+survivable; unconditional 3× buy-and-hold is not a serious long-term
+alternative. Caveats: one historical path, synthetic pre-2008
+(validated −0.03 pp/yr vs real SPXL), taxes out of scope, and the
+sample still contains no 1929-scale event — which would be far worse
+for B&H than anything shown here.
+
 *Mechanics research, not investment advice.*
