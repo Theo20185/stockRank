@@ -61,7 +61,7 @@ Two cohort structures coexist after this spec:
 | 3 | Pharma & Biotech | 16 | Drug Manufacturers - General; Drug Manufacturers - Specialty & Generic; Biotechnology |
 | 4 | Healthcare Equipment & Diagnostics | 29 | Medical Devices; Medical Instruments & Supplies; Diagnostics & Research |
 | 5 | Healthcare Services | 13 | Healthcare Plans; Medical Distribution; Medical Care Facilities |
-| 6 | Banks & Lending | 20 | Banks - Regional; Banks - Diversified; Credit Services |
+| 6 | Banks & Lending | 20 | Banks - Regional; Banks - Diversified; Credit Services; Mortgage Finance |
 | 7 | Capital Markets | 26 | Asset Management; Capital Markets; Financial Data & Stock Exchanges |
 | 8 | Insurance | 22 | Insurance - Property & Casualty; Insurance Brokers; Insurance - Life; Insurance - Diversified; Insurance - Reinsurance |
 | 9 | REITs & Real Estate | 31 | REIT - Specialty; REIT - Residential; REIT - Retail; REIT - Industrial; REIT - Healthcare Facilities; REIT - Office; REIT - Hotel & Motel; REIT - Diversified; Real Estate Services |
@@ -71,7 +71,7 @@ Two cohort structures coexist after this spec:
 | 13 | Materials & Construction | 41 | Specialty Chemicals; Chemicals; Agricultural Inputs; Shell Companies; Steel; Copper; Gold; Solar; Packaging & Containers; Building Products & Equipment; Engineering & Construction; Building Materials; Residential Construction |
 | 14 | Transportation & Autos | 20 | Integrated Freight & Logistics; Railroads; Airlines; Trucking; Auto Manufacturers; Auto Parts |
 | 15 | Consumer Staples | 33 | Packaged Foods; Household & Personal Products; Beverages - Non-Alcoholic; Beverages - Brewers; Beverages - Wineries & Distilleries; Tobacco; Confectioners; Farm Products; Discount Stores; Grocery Stores; Food Distribution |
-| 16 | Consumer Discretionary | 42 | Specialty Retail; Internet Retail; Apparel Retail; Home Improvement Retail; Auto & Truck Dealerships; Luxury Goods; Apparel Manufacturing; Footwear & Accessories; Consumer Electronics; Restaurants; Travel Services; Resorts & Casinos; Lodging; Leisure; Electronic Gaming & Multimedia; Personal Services |
+| 16 | Consumer Discretionary | 42 | Specialty Retail; Internet Retail; Apparel Retail; Home Improvement Retail; Auto & Truck Dealerships; Luxury Goods; Apparel Manufacturing; Footwear & Accessories; Furnishings, Fixtures & Appliances; Consumer Electronics; Restaurants; Travel Services; Resorts & Casinos; Lodging; Leisure; Electronic Gaming & Multimedia; Personal Services |
 | 17 | Media & Telecom | 19 | Entertainment; Telecom Services; Advertising Agencies |
 
 ## 4. Bucket rationale
@@ -89,6 +89,15 @@ Notes on the non-obvious assignments:
 - **Diagnostics → Healthcare Equipment (not Pharma).** IDXX/A/TMO
   sell instruments and consumables; their economics are recurring
   hardware-plus-razors, not drug-pipeline.
+- **Mortgage Finance → Banks & Lending (not Capital Markets).**
+  RKT (added 2027-01) originates and services consumer mortgages —
+  spread-and-volume consumer-credit economics like Credit Services,
+  not fee-on-AUM or exchange economics.
+- **Furnishings, Fixtures & Appliances → Consumer Discretionary (not
+  Materials & Construction).** SN (added 2027-01) is a branded
+  consumer-products company sold through retail — brand/margin
+  economics like Apparel/Footwear, not the homebuilder-supply-chain
+  economics of Building Products & Equipment.
 - **Health Information Services → Software & Internet (not
   Healthcare Services).** VEEV (2026 rebalance) is vertical SaaS —
   subscription revenue, software gross margins, land-and-expand

@@ -34,6 +34,14 @@ describe("super-groups module", () => {
     expect(superGroupOf("Conglomerates")).toBe("industrials");
     expect(superGroupOf("Waste Management")).toBe("industrials");
     expect(superGroupOf("Industrial Distribution")).toBe("industrials");
+    // Mortgage Finance with lending (consumer-credit economics — RKT,
+    // added to the index 2027-01)
+    expect(superGroupOf("Mortgage Finance")).toBe("banks-lending");
+    // Furnishings/Fixtures/Appliances with discretionary brands, not
+    // building materials (SN is a branded consumer-products company)
+    expect(superGroupOf("Furnishings, Fixtures & Appliances")).toBe(
+      "consumer-discretionary",
+    );
   });
 
   it("provides a label for every super-group key", () => {

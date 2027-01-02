@@ -105,6 +105,7 @@ export const INDUSTRY_TO_SUPER_GROUP: Record<string, SuperGroupKey> = {
   "Banks - Regional": "banks-lending",
   "Banks - Diversified": "banks-lending",
   "Credit Services": "banks-lending",
+  "Mortgage Finance": "banks-lending",
 
   // Capital Markets
   "Asset Management": "capital-markets",
@@ -212,6 +213,7 @@ export const INDUSTRY_TO_SUPER_GROUP: Record<string, SuperGroupKey> = {
   "Luxury Goods": "consumer-discretionary",
   "Apparel Manufacturing": "consumer-discretionary",
   "Footwear & Accessories": "consumer-discretionary",
+  "Furnishings, Fixtures & Appliances": "consumer-discretionary",
   "Consumer Electronics": "consumer-discretionary",
   Restaurants: "consumer-discretionary",
   "Travel Services": "consumer-discretionary",
