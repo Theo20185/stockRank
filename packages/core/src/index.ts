@@ -27,6 +27,20 @@ export type {
   MarketRegimeClose,
   MarketRegimeSignal,
 } from "./market-regime.js";
+export type {
+  SafeHarborBar,
+  SafeHarborFund,
+  SafeHarborFundEntry,
+  SafeHarborYield,
+  SafeHarborsArtifact,
+} from "./safe-harbors.js";
+export {
+  SAFE_HARBOR_FUNDS,
+  SAFE_HARBOR_YIELD_BARS,
+  SAFE_HARBOR_YIELD_MIN_BARS,
+  SAFE_HARBORS_SCHEMA_VERSION,
+  computeTrailingYieldPct,
+} from "./safe-harbors.js";
 export type { StockTrendInput, StockTrendSignal } from "./stock-trend.js";
 export {
   computeStockTrend,

@@ -120,6 +120,7 @@ describe("<App /> — navigation", () => {
           currentPriceTime: "2026-12-11T21:00:00.000Z",
           closes,
         }}
+        initialSafeHarbors={null}
       />,
     );
     const tabs = within(screen.getByRole("navigation", { name: /sections/i }));

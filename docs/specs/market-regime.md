@@ -1,10 +1,11 @@
 # Market Regime — 200-day moving-average trend signal
 
 Status: **v1 implemented 2026-12-14 · v2 (±0.5% hysteresis band)
-2026-12-29**, adopting the sole robust passer of the pre-registered
-variant backtest (`docs/backtest-regime-variants-2026-12-29.md`): vs
-the plain cross it cut flips ~40% and improved max drawdown in every
-window × execution-lag cell, at no measurable return cost.
+2026-12-29 · safe-harbor table 2027-01-02**, adopting the sole robust
+passer of the pre-registered variant backtest
+(`docs/backtest-regime-variants-2026-12-29.md`): vs the plain cross it
+cut flips ~40% and improved max drawdown in every window ×
+execution-lag cell, at no measurable return cost.
 
 A display-only risk-on / risk-off indicator for the S&P 500, shown on
 its own page in the web app. It does not place trades, send alerts, or
@@ -175,6 +176,47 @@ Staleness: with this data path the "current" price is as of the last
 refresh (typically the premarket-guarded daily run), which the page
 makes visible by printing `retrievedAt` / `currentPriceTime`.
 
+## Safe-harbor table (2027-01-02)
+
+Below the stat tiles the page lists the near-risk-free funds the user
+trusts for the Risk-Off leg — the concrete menu behind the rule's
+"BIL or another near-risk-free position" sentence.
+
+- The fund list is a core constant, `SAFE_HARBOR_FUNDS`
+  (`packages/core/src/safe-harbors.ts`): **BIL, BOXX, SGOV, CLIP,
+  USFR, TFLO** — Treasury-bill ETFs, floating-rate Treasury ETFs, and
+  the box-spread price-accruer. Each entry carries `symbol`, `name`,
+  and a one-line `note` (what it is, how it pays). Credit-risk cash
+  funds (JPST/ICSH/FLOT) are deliberately excluded: the harbor is
+  Treasury-backed by design.
+- **Yield** is the trailing ~3-month **realized total return,
+  annualized**, computed from **adjusted** daily closes
+  (`computeTrailingYieldPct`): net of each fund's expense ratio, and
+  identical in meaning for monthly distributors and for BOXX's price
+  accrual, because adjusted closes fold distributions back in. SEC
+  7-/30-day yields are not available from the chart API; realized
+  trailing yield is honest, self-updating, and labeled so it is never
+  mistaken for an SEC yield quote. Window: the last
+  `SAFE_HARBOR_YIELD_BARS = 63` trading bars when available, any
+  shorter span down to `SAFE_HARBOR_YIELD_MIN_BARS = 21` bars of
+  returns otherwise, below which the fund shows no yield. Annualized
+  over the window's calendar-day span (365.25-day year).
+- Sidecar artifact `public/data/safe-harbors.json`:
+  `{ schemaVersion: 1, retrievedAt, funds: [{ symbol, yieldPct|null,
+  windowStart|null, windowEnd|null }] }`, written by
+  `npm run safe-harbors` (`packages/data/src/safe-harbors/fetch-cli.ts`
+  — ~180 calendar days of adjusted closes per fund via the shared
+  yahoo-finance2 client + retry). A fund whose fetch fails gets
+  `yieldPct: null` and the rest proceed; `scripts/refresh.ts` runs the
+  CLI best-effort beside the market-regime stage (before the manifest
+  stamp). The loader (`apps/web/src/snapshot/safe-harbors-loader.ts`)
+  returns null on any failure and uses the manifest cache-bust like
+  every other sidecar.
+- The table always renders from the constant (columns: Fund / What it
+  is / Yield); yields come from the artifact when present, an em-dash
+  otherwise. A footnote states the yield definition and the artifact's
+  as-of date.
+
 ## Tests
 
 - `packages/core/src/market-regime.test.ts` — band entry (above
@@ -192,15 +234,24 @@ makes visible by printing `retrievedAt` / `currentPriceTime`.
   truncation, quote fields.
 - `packages/data/src/market-regime/fetch-core.test.ts` — injected
   fake chart fn → artifact written to disk.
+- `packages/core/src/safe-harbors.test.ts` — trailing-yield math
+  (exact annualization over the calendar span, window slicing to the
+  last 63 bars, short-history acceptance down to the 21-return
+  minimum and null below it, unsorted/duplicate/non-finite hygiene).
+- `packages/data/src/safe-harbors/fetch-core.test.ts` — injected fake
+  chart fn → artifact written; adjclose preferred over close; a
+  per-fund fetch failure nulls that fund only.
 - Web: `useHashRoute.test.ts` route cases;
-  `market-regime-loader.test.ts`; `MarketRegimeScreen.test.tsx`
-  render tests (both states, insufficient, unavailable); App tab
-  navigation test.
+  `market-regime-loader.test.ts`; `safe-harbors-loader.test.ts`;
+  `MarketRegimeScreen.test.tsx` render tests (both states,
+  insufficient, unavailable; harbor table rows, yield formatting,
+  em-dash fallbacks); App tab navigation test.
 - `e2e/market-regime.spec.ts` — Playwright against the built app
   with `page.route`-stubbed artifact fixtures for both states
   (committed-data e2e can only ever show one state, so this spec
   stubs the sidecar; the rest of the e2e suite still runs on
-  committed data).
+  committed data). The safe-harbors sidecar is stubbed alongside:
+  present in one state's test, failing in the other (em-dash path).
 
 ## Out of scope
 

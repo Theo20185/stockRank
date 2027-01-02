@@ -40,9 +40,44 @@ async function stubRegime(page: Page, body: unknown): Promise<void> {
   );
 }
 
+function harborsArtifact() {
+  const entry = (symbol: string, yieldPct: number) => ({
+    symbol,
+    yieldPct,
+    windowStart: "2026-10-01",
+    windowEnd: "2026-12-31",
+  });
+  return {
+    schemaVersion: 1,
+    retrievedAt: "2027-01-02T15:00:00.000Z",
+    funds: [
+      entry("BIL", 4.31),
+      entry("BOXX", 4.38),
+      entry("SGOV", 4.29),
+      entry("CLIP", 4.33),
+      entry("USFR", 4.41),
+      entry("TFLO", 4.4),
+    ],
+  };
+}
+
+async function stubHarbors(page: Page, body: unknown | null): Promise<void> {
+  // null = simulate a missing sidecar (loader → null → em-dash yields).
+  await page.route("**/data/safe-harbors.json*", (route) =>
+    body === null
+      ? route.fulfill({ status: 404, body: "not found" })
+      : route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(body),
+        }),
+  );
+}
+
 test.describe("Market Regime screen — e2e", () => {
   test("risk-on: values, chip, and explanation render", async ({ page }) => {
     await stubRegime(page, artifact({}));
+    await stubHarbors(page, harborsArtifact());
     await page.goto("/#/regime");
 
     await expect(
@@ -75,10 +110,26 @@ test.describe("Market Regime screen — e2e", () => {
     await expect(page.getByText(/0\.5% above/i)).toBeVisible();
     await expect(page.getByText(/next trading day/i)).toBeVisible();
     await expect(page.getByText(/not investment advice/i)).toBeVisible();
+
+    // Safe-harbor table below the stats: every trusted fund, with the
+    // sidecar's trailing yields and the honest yield label.
+    const harbors = page.getByRole("table", { name: /safe-harbor funds/i });
+    await expect(harbors).toBeVisible();
+    for (const symbol of ["BIL", "BOXX", "SGOV", "CLIP", "USFR", "TFLO"]) {
+      await expect(harbors.getByText(symbol, { exact: true })).toBeVisible();
+    }
+    const bilRow = harbors.locator("tr", { hasText: "BIL" });
+    await expect(bilRow.getByText("4.31%")).toBeVisible();
+    const boxxRow = harbors.locator("tr", { hasText: "BOXX" });
+    await expect(boxxRow.getByText(/accrues in price/i)).toBeVisible();
+    await expect(
+      page.getByText(/trailing 3-month total return, annualized/i),
+    ).toBeVisible();
   });
 
   test("risk-off: chip and BIL guidance render", async ({ page }) => {
     await stubRegime(page, artifact({ closes: closes(100, 80) }));
+    await stubHarbors(page, null);
     await page.goto("/#/regime");
 
     await expect(page.locator(".regime__chip")).toHaveText("Risk Off");
@@ -88,6 +139,13 @@ test.describe("Market Regime screen — e2e", () => {
     await expect(page.getByText("-19.92%")).toBeVisible();
     const last = page.getByRole("group", { name: /last close/i });
     await expect(last.getByText("$80.00")).toBeVisible();
+
+    // Missing harbors sidecar: the static fund list still renders,
+    // yields degrade to em-dashes.
+    const harbors = page.getByRole("table", { name: /safe-harbor funds/i });
+    await expect(harbors).toBeVisible();
+    await expect(harbors.getByText("BOXX", { exact: true })).toBeVisible();
+    await expect(harbors.getByText("—").first()).toBeVisible();
   });
 
   test("insufficient data: plain message, no signal chip", async ({ page }) => {

@@ -185,6 +185,18 @@ async function main(): Promise<void> {
     );
   }
 
+  // Safe-harbors sidecar (trailing realized yields for the Market
+  // tab's harbor table). Same best-effort contract; per-fund failures
+  // already degrade to null inside the CLI.
+  console.log("\n=== refresh: safe harbors ===");
+  try {
+    await runStreaming("npm", ["run", "safe-harbors"]);
+  } catch (err) {
+    console.warn(
+      `safe-harbors failed (non-fatal): ${err instanceof Error ? err.message : err}`,
+    );
+  }
+
   // Stamp the artifact manifest LAST among the data writers so its
   // version postdates everything above — the web app keys its artifact
   // caching on it (docs/specs/market-regime.md, "Freshness & caching").

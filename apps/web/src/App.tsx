@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type {
   FvTrendArtifact,
   MarketRegimeArtifact,
+  SafeHarborsArtifact,
   Portfolio,
   Snapshot,
 } from "@stockrank/core";
@@ -19,6 +20,7 @@ import { loadSnapshot } from "./snapshot/loader.js";
 import { applyFvTrend, loadFvTrend } from "./snapshot/fv-trend-loader.js";
 import { loadPortfolio, savePortfolio } from "./snapshot/portfolio-loader.js";
 import { loadMarketRegime } from "./snapshot/market-regime-loader.js";
+import { loadSafeHarbors } from "./snapshot/safe-harbors-loader.js";
 import { loadArtifactVersion } from "./snapshot/manifest-loader.js";
 import { useHashRoute } from "./router/useHashRoute.js";
 import { ResultsScreen } from "./screens/ResultsScreen.js";
@@ -44,9 +46,11 @@ export type AppProps = {
   initialPortfolio?: Portfolio;
   /** Provided in tests to short-circuit the market-regime fetch. */
   initialMarketRegime?: MarketRegimeArtifact | null;
+  /** Provided in tests to short-circuit the safe-harbors fetch. */
+  initialSafeHarbors?: SafeHarborsArtifact | null;
 };
 
-export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initialMarketRegime }: AppProps = {}) {
+export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initialMarketRegime, initialSafeHarbors }: AppProps = {}) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(
     initialSnapshot ?? null,
   );
@@ -58,6 +62,9 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
   );
   const [marketRegime, setMarketRegime] = useState<MarketRegimeArtifact | null>(
     initialMarketRegime ?? null,
+  );
+  const [safeHarbors, setSafeHarbors] = useState<SafeHarborsArtifact | null>(
+    initialSafeHarbors ?? null,
   );
   const [error, setError] = useState<string | null>(null);
   const [weights, setWeights] = useState<CategoryWeights>(DEFAULT_WEIGHTS);
@@ -74,7 +81,8 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
   const willFetchArtifacts =
     !initialSnapshot ||
     initialFvTrend === undefined ||
-    initialMarketRegime === undefined;
+    initialMarketRegime === undefined ||
+    initialSafeHarbors === undefined;
 
   useEffect(() => {
     if (!willFetchArtifacts) return;
@@ -133,6 +141,18 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
       cancelled = true;
     };
   }, [initialMarketRegime, artifactVersion]);
+
+  useEffect(() => {
+    if (initialSafeHarbors !== undefined) return;
+    if (artifactVersion === undefined) return;
+    let cancelled = false;
+    loadSafeHarbors(fetch, artifactVersion ?? undefined).then((a) => {
+      if (!cancelled) setSafeHarbors(a);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialSafeHarbors, artifactVersion]);
 
   const ranked = useMemo(() => {
     if (!snapshot) return null;
@@ -241,6 +261,7 @@ export function App({ initialSnapshot, initialFvTrend, initialPortfolio, initial
       <main className="app">
         <MarketRegimeScreen
           artifact={marketRegime}
+          harbors={safeHarbors}
           onSelectTab={(tab) => navigate(tabToHash(tab))}
         />
       </main>

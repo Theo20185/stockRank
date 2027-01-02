@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { MarketRegimeArtifact, MarketRegimeClose } from "@stockrank/core";
+import type {
+  MarketRegimeArtifact,
+  MarketRegimeClose,
+  SafeHarborsArtifact,
+} from "@stockrank/core";
 import { MarketRegimeScreen } from "./MarketRegimeScreen.js";
 
 /** 200 completed closes at `base`, ending 2026-12-11, with the final
@@ -31,10 +35,40 @@ function artifact(overrides: Partial<MarketRegimeArtifact>): MarketRegimeArtifac
   };
 }
 
+function harborsFixture(
+  overrides: Partial<SafeHarborsArtifact> = {},
+): SafeHarborsArtifact {
+  const entry = (symbol: string, yieldPct: number) => ({
+    symbol,
+    yieldPct,
+    windowStart: "2026-10-01",
+    windowEnd: "2026-12-31",
+  });
+  return {
+    schemaVersion: 1,
+    retrievedAt: "2027-01-02T15:00:00.000Z",
+    funds: [
+      entry("BIL", 4.31),
+      entry("BOXX", 4.38),
+      entry("SGOV", 4.29),
+      entry("CLIP", 4.33),
+      entry("USFR", 4.41),
+      entry("TFLO", 4.4),
+    ],
+    ...overrides,
+  };
+}
+
 describe("<MarketRegimeScreen /> — risk-on", () => {
   it("renders the three values, the chip, and the explanation", () => {
     // Last close 120 vs avg of (199×100 + 120)/200 = 100.1 → Risk On.
-    render(<MarketRegimeScreen artifact={artifact({})} onSelectTab={() => {}} />);
+    render(
+      <MarketRegimeScreen
+        artifact={artifact({})}
+        harbors={null}
+        onSelectTab={() => {}}
+      />,
+    );
 
     expect(
       screen.getByText("Risk On", { selector: ".regime__chip" }),
@@ -88,6 +122,7 @@ describe("<MarketRegimeScreen /> — risk-off", () => {
     render(
       <MarketRegimeScreen
         artifact={artifact({ closes: closes(100, 80) })}
+        harbors={null}
         onSelectTab={() => {}}
       />,
     );
@@ -108,11 +143,80 @@ describe("<MarketRegimeScreen /> — risk-off", () => {
   });
 });
 
+describe("<MarketRegimeScreen /> — safe-harbor table", () => {
+  it("lists every trusted fund with its note and trailing yield", () => {
+    render(
+      <MarketRegimeScreen
+        artifact={artifact({})}
+        harbors={harborsFixture()}
+        onSelectTab={() => {}}
+      />,
+    );
+    const table = screen.getByRole("table", { name: /safe-harbor funds/i });
+    for (const symbol of ["BIL", "BOXX", "SGOV", "CLIP", "USFR", "TFLO"]) {
+      expect(within(table).getByText(symbol)).toBeInTheDocument();
+    }
+
+    const bil = within(table).getByText("BIL").closest("tr")!;
+    expect(
+      within(bil).getByText(/1–3 month Treasury bills; pays monthly/i),
+    ).toBeInTheDocument();
+    expect(within(bil).getByText("4.31%")).toBeInTheDocument();
+
+    const boxx = within(table).getByText("BOXX").closest("tr")!;
+    expect(
+      within(boxx).getByText(/accrues in price, no distributions/i),
+    ).toBeInTheDocument();
+    expect(within(boxx).getByText("4.38%")).toBeInTheDocument();
+
+    // The yield is labeled as realized trailing, never as an SEC yield,
+    // and carries the data's as-of date.
+    expect(
+      screen.getByText(/trailing 3-month total return, annualized/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/as of 2026-12-31/i)).toBeInTheDocument();
+  });
+
+  it("renders the full fund list with em-dash yields when the artifact is unavailable", () => {
+    render(
+      <MarketRegimeScreen
+        artifact={artifact({})}
+        harbors={null}
+        onSelectTab={() => {}}
+      />,
+    );
+    const table = screen.getByRole("table", { name: /safe-harbor funds/i });
+    expect(within(table).getByText("BOXX")).toBeInTheDocument();
+    expect(within(table).getAllByText("—")).toHaveLength(6);
+  });
+
+  it("renders an em-dash for a fund whose yield is missing, values for the rest", () => {
+    const fixture = harborsFixture();
+    fixture.funds = fixture.funds.map((f) =>
+      f.symbol === "CLIP"
+        ? { ...f, yieldPct: null, windowStart: null, windowEnd: null }
+        : f,
+    );
+    render(
+      <MarketRegimeScreen
+        artifact={artifact({})}
+        harbors={fixture}
+        onSelectTab={() => {}}
+      />,
+    );
+    const table = screen.getByRole("table", { name: /safe-harbor funds/i });
+    const clip = within(table).getByText("CLIP").closest("tr")!;
+    expect(within(clip).getByText("—")).toBeInTheDocument();
+    expect(within(table).getByText("4.31%")).toBeInTheDocument();
+  });
+});
+
 describe("<MarketRegimeScreen /> — degraded states", () => {
   it("says so plainly with fewer than 200 closes, without a signal chip", () => {
     render(
       <MarketRegimeScreen
         artifact={artifact({ closes: closes(100, 100).slice(0, 150) })}
+        harbors={null}
         onSelectTab={() => {}}
       />,
     );
@@ -124,7 +228,9 @@ describe("<MarketRegimeScreen /> — degraded states", () => {
   });
 
   it("renders a data-not-available message when the artifact is null", () => {
-    render(<MarketRegimeScreen artifact={null} onSelectTab={() => {}} />);
+    render(
+      <MarketRegimeScreen artifact={null} harbors={null} onSelectTab={() => {}} />,
+    );
     expect(
       screen.getByText(/market regime data is not available/i),
     ).toBeInTheDocument();
@@ -137,7 +243,11 @@ describe("<MarketRegimeScreen /> — navigation", () => {
     const user = userEvent.setup();
     const onSelectTab = vi.fn();
     render(
-      <MarketRegimeScreen artifact={artifact({})} onSelectTab={onSelectTab} />,
+      <MarketRegimeScreen
+        artifact={artifact({})}
+        harbors={null}
+        onSelectTab={onSelectTab}
+      />,
     );
     const tabs = within(screen.getByRole("navigation", { name: /sections/i }));
     // The screen derives the tab dot from its own artifact (risk-on here).

@@ -1677,6 +1677,82 @@ input:focus-visible {
   color: var(--text-muted);
 }
 
+.regime__harbors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.regime__harbors-title {
+  margin: 0;
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+.regime__harbors-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.regime__harbors-table th,
+.regime__harbors-table td {
+  text-align: left;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.regime__harbors-table th {
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.regime__harbors-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.regime__harbor-fund {
+  white-space: nowrap;
+}
+
+.regime__harbor-symbol {
+  display: block;
+  font-weight: 700;
+}
+
+.regime__harbor-name {
+  display: block;
+  font-size: var(--fs-tiny);
+  color: var(--text-muted);
+  white-space: normal;
+}
+
+.regime__harbor-note {
+  font-size: var(--fs-tiny);
+  color: var(--text-muted);
+}
+
+.regime__harbor-yield {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.regime__harbors-note {
+  margin: 0;
+  font-size: var(--fs-tiny);
+  color: var(--text-faint);
+}
+
 .regime__disclaimer {
   margin: 0;
   font-size: var(--fs-tiny);

@@ -1,9 +1,10 @@
-import type { MarketRegimeArtifact } from "@stockrank/core";
+import type { MarketRegimeArtifact, SafeHarborsArtifact } from "@stockrank/core";
 import {
   computeMarketRegime,
   pctDistance,
   MARKET_REGIME_INDEX_SYMBOL,
   MARKET_REGIME_LOOKBACK,
+  SAFE_HARBOR_FUNDS,
 } from "@stockrank/core";
 import { AppHeader } from "../components/AppHeader.js";
 import { RegimeDot } from "../components/RegimeDot.js";
@@ -12,6 +13,9 @@ import { formatPrice } from "../lib/format.js";
 export type MarketRegimeScreenProps = {
   /** null = sidecar missing/unreadable → plain unavailable message. */
   artifact: MarketRegimeArtifact | null;
+  /** null = harbors sidecar missing/unreadable → the table still
+   * renders its static fund list, with em-dash yields. */
+  harbors: SafeHarborsArtifact | null;
   onSelectTab: (tab: "composite" | "portfolio" | "regime") => void;
 };
 
@@ -50,8 +54,58 @@ function SectionTabs({
   );
 }
 
+/** The trusted Risk-Off menu: static fund list from core, realized
+ * trailing yields from the safe-harbors sidecar when present. */
+function SafeHarborTable({ harbors }: { harbors: SafeHarborsArtifact | null }) {
+  const bySymbol = new Map(
+    (harbors?.funds ?? []).map((f) => [f.symbol, f] as const),
+  );
+  const asOf =
+    harbors === null
+      ? null
+      : (harbors.funds.find((f) => f.windowEnd !== null)?.windowEnd ??
+        harbors.retrievedAt.slice(0, 10));
+  return (
+    <div className="regime__harbors">
+      <h2 className="regime__harbors-title">Safe harbors</h2>
+      <table className="regime__harbors-table" aria-label="Safe-harbor funds">
+        <thead>
+          <tr>
+            <th scope="col">Fund</th>
+            <th scope="col">What it is</th>
+            <th scope="col">Yield</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SAFE_HARBOR_FUNDS.map((fund) => {
+            const yieldPct = bySymbol.get(fund.symbol)?.yieldPct ?? null;
+            return (
+              <tr key={fund.symbol}>
+                <td className="regime__harbor-fund">
+                  <span className="regime__harbor-symbol">{fund.symbol}</span>
+                  <span className="regime__harbor-name">{fund.name}</span>
+                </td>
+                <td className="regime__harbor-note">{fund.note}</td>
+                <td className="regime__harbor-yield">
+                  {yieldPct !== null ? `${yieldPct.toFixed(2)}%` : "—"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="regime__harbors-note">
+        Yield = trailing 3-month total return, annualized (from adjusted
+        closes, net of each fund&apos;s expenses) — not an SEC yield quote.
+        {asOf !== null ? ` As of ${asOf}.` : ""}
+      </p>
+    </div>
+  );
+}
+
 export function MarketRegimeScreen({
   artifact,
+  harbors,
   onSelectTab,
 }: MarketRegimeScreenProps) {
   if (!artifact) {
@@ -189,6 +243,8 @@ export function MarketRegimeScreen({
             </span>
           </div>
         </div>
+
+        <SafeHarborTable harbors={harbors} />
 
         <p className="regime__disclaimer">
           Display-only indicator based on a backtested rule — not investment
