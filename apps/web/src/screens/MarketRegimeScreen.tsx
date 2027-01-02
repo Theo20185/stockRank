@@ -65,6 +65,16 @@ function SafeHarborTable({ harbors }: { harbors: SafeHarborsArtifact | null }) {
       ? null
       : (harbors.funds.find((f) => f.windowEnd !== null)?.windowEnd ??
         harbors.retrievedAt.slice(0, 10));
+  // Best yield first so the pick is at-a-glance; funds without a yield
+  // sink to the bottom in list order (stable sort).
+  const ordered = [...SAFE_HARBOR_FUNDS].sort((a, b) => {
+    const ya = bySymbol.get(a.symbol)?.yieldPct ?? null;
+    const yb = bySymbol.get(b.symbol)?.yieldPct ?? null;
+    if (ya === null && yb === null) return 0;
+    if (ya === null) return 1;
+    if (yb === null) return -1;
+    return yb - ya;
+  });
   return (
     <div className="regime__harbors">
       <h2 className="regime__harbors-title">Safe harbors</h2>
@@ -77,7 +87,7 @@ function SafeHarborTable({ harbors }: { harbors: SafeHarborsArtifact | null }) {
           </tr>
         </thead>
         <tbody>
-          {SAFE_HARBOR_FUNDS.map((fund) => {
+          {ordered.map((fund) => {
             const yieldPct = bySymbol.get(fund.symbol)?.yieldPct ?? null;
             return (
               <tr key={fund.symbol}>

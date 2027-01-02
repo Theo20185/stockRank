@@ -213,9 +213,11 @@ trusts for the Risk-Off leg — the concrete menu behind the rule's
   returns null on any failure and uses the manifest cache-bust like
   every other sidecar.
 - The table always renders from the constant (columns: Fund / What it
-  is / Yield); yields come from the artifact when present, an em-dash
-  otherwise. A footnote states the yield definition and the artifact's
-  as-of date.
+  is / Yield), **ordered by yield, best first** so the pick is
+  at-a-glance; funds without a yield sink to the bottom in list
+  order. Yields come from the artifact when present, an em-dash
+  otherwise. A footnote states the yield definition and the
+  artifact's as-of date.
 
 ## Tests
 

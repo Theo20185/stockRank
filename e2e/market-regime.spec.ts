@@ -120,6 +120,10 @@ test.describe("Market Regime screen — e2e", () => {
     }
     const bilRow = harbors.locator("tr", { hasText: "BIL" });
     await expect(bilRow.getByText("4.31%")).toBeVisible();
+    // Ordered by yield, best first: USFR (4.41) leads the fixture.
+    await expect(harbors.locator(".regime__harbor-symbol").first()).toHaveText(
+      "USFR",
+    );
     const boxxRow = harbors.locator("tr", { hasText: "BOXX" });
     await expect(boxxRow.getByText(/accrues in price/i)).toBeVisible();
     await expect(

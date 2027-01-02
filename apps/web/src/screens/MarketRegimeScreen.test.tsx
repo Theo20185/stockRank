@@ -177,6 +177,23 @@ describe("<MarketRegimeScreen /> — safe-harbor table", () => {
     expect(screen.getByText(/as of 2026-12-31/i)).toBeInTheDocument();
   });
 
+  it("orders rows by yield, best first", () => {
+    render(
+      <MarketRegimeScreen
+        artifact={artifact({})}
+        harbors={harborsFixture()}
+        onSelectTab={() => {}}
+      />,
+    );
+    const table = screen.getByRole("table", { name: /safe-harbor funds/i });
+    const symbols = within(table)
+      .getAllByText(/^(BIL|BOXX|SGOV|CLIP|USFR|TFLO)$/)
+      .map((el) => el.textContent);
+    // Fixture yields: USFR 4.41 > TFLO 4.40 > BOXX 4.38 > CLIP 4.33 >
+    // BIL 4.31 > SGOV 4.29.
+    expect(symbols).toEqual(["USFR", "TFLO", "BOXX", "CLIP", "BIL", "SGOV"]);
+  });
+
   it("renders the full fund list with em-dash yields when the artifact is unavailable", () => {
     render(
       <MarketRegimeScreen
@@ -208,6 +225,11 @@ describe("<MarketRegimeScreen /> — safe-harbor table", () => {
     const clip = within(table).getByText("CLIP").closest("tr")!;
     expect(within(clip).getByText("—")).toBeInTheDocument();
     expect(within(table).getByText("4.31%")).toBeInTheDocument();
+    // A fund without a yield sinks to the bottom.
+    const symbols = within(table)
+      .getAllByText(/^(BIL|BOXX|SGOV|CLIP|USFR|TFLO)$/)
+      .map((el) => el.textContent);
+    expect(symbols[symbols.length - 1]).toBe("CLIP");
   });
 });
 
